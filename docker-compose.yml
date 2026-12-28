@@ -98,7 +98,7 @@ services:
   # runtime image, arm64 like the deployed function. Smoke test: python -m serverless.smoke
   lambda-api:
     profiles: ["lambda"]
-    image: public.ecr.aws/lambda/python:3.13-arm64@sha256:94dbd92894b891ab993ca3ddb1f4bc6eed61e277674ade3161766e4e16396415
+    image: public.ecr.aws/lambda/python:3.13-arm64@sha256:cf4837ff4f1b9c13c02975ef5859dbb479b74a9fac70ba0942ae5dd4468d8b05
     platform: linux/arm64
     container_name: autoinsights_lambda
     ports:
