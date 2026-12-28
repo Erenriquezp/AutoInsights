@@ -1,79 +1,77 @@
 # AutoInsights
 
-[![CI](https://github.com/Erenriquezp/AutoInsights/actions/workflows/ci.yml/badge.svg?branch=release%2Fv2-cloud-platform)](https://github.com/Erenriquezp/AutoInsights/actions/workflows/ci.yml)
+[![CI](https://github.com/Erenriquezp/AutoInsights/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Erenriquezp/AutoInsights/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Used-car market analytics at scale.** A distributed Apache Spark ETL cleans and aggregates 420K+ used-car listings into Parquet gold tables, a FastAPI service serves them with DuckDB, and a React dashboard turns them into price, depreciation, mileage and geographic insights.
+**What is a used car worth, and what changes its price?** AutoInsights answers with 426,880 Craigslist listings. An Apache Spark job cleans them into eight small tables, a FastAPI service queries them with DuckDB, and a React dashboard opens every page with its finding written as a sentence. You can also ask in plain language and read the SQL behind the answer.
 
-> Academic team project (Big Data course, Universidad Central del Ecuador, 2026).
+![The market overview: a 2016 car is listed for 42% less than a 2021, with both years marked on the price curve](docs/assets/dashboard.webp)
 
-![AutoInsights dashboard](docs/assets/dashboard.webp)
+[Run it locally](#run-it-locally) · [Architecture](docs/architecture.md) · [Data model](docs/data-model.md) · [Security](docs/security.md) · [Evaluation](docs/evaluation.md) · [Decisions](docs/adr/)
 
-## Highlights
+## What you can do with it
 
-- **Distributed processing:** Spark 3.5 cluster (1 master + 2 workers) running in Docker Compose.
-- **Data quality first:** explicit schema, multi-line CSV parsing, range validation and model-name normalization. **426,880 raw listings → 354,649 clean records.**
-- **Pre-aggregated serving layer:** the ETL writes 8 gold tables as Parquet (2.9 MB), loaded into an in-memory DuckDB by the API, with no database server to run. See the [data model](docs/data-model.md).
-- **Ask the data:** questions in plain English become SQL written by a free-tier LLM (Groq, with Gemini as fallback), checked by a SQL guard and run on a locked-down DuckDB; the SQL is always shown. **96.7 % accuracy** on a 30-question evaluation set ([method and results](docs/evaluation.md), [security](docs/security.md)).
-- **Dashboard:** React 19 + TypeScript, in English and Spanish. Every page opens with its finding written as a sentence, and the words you can change are controls: drag two model years along the price curve (or use the keyboard) and the headline follows. Pages: market overview, vehicle analysis (search, side-by-side comparison, price vs. mileage, value kept with age), geography on a self-contained US map (Census state boundaries drawn as SVG, no map service), Ask the data and about. The view lives in the URL, so it can be shared. The numbers behind every chart are there as text or as a table, and text and chart colors are checked for contrast and for color-blind readers.
+| | |
+|---|---|
+| ![Two vehicles compared on the same price curve](docs/assets/vehicle.webp) | ![A map of the United States colored by number of listings](docs/assets/geography.webp) |
+| **Compare two vehicles.** Drag two model years along the curve, or use the keyboard, and the headline follows. | **Explore by state.** Listings and average price on a map drawn as SVG, with no map service. |
+| ![A question, its answer as bars and the SQL that produced it](docs/assets/ask.webp) | ![The four stages of the pipeline, with one listing being normalized](docs/assets/about.webp) |
+| **Ask the data.** A language model writes the SQL, a guard checks it, and you see both the answer and the query. | **Follow one listing.** The pipeline explained with an example, from the raw file to a point on the curve. |
+
+The interface is in English and Spanish and works from phones to large screens. Each view lives in its URL, so it can be shared.
+
+## Engineering highlights
+
+- **A small serving layer.** 1.4 GB of raw listings become 2.9 MB of Parquet, held in memory by DuckDB. There is no database server to run ([why](docs/adr/0001-parquet-duckdb-serving-layer.md)).
+- **Model output is untrusted input.** SQL written by the language model runs only if it is a single `SELECT` over the published tables. It is rebuilt from its parse tree, capped at 100 rows and 3 seconds, and executed on a DuckDB with no file or network access ([threat model](docs/security.md)).
+- **Measured, not assumed.** The default model answers 29 of 30 evaluation questions correctly. The questions, the scoring and every result are [in the repository](docs/evaluation.md).
+- **Checked on every push.** CI tests the backend, the frontend, the ETL inside its Spark image, the Docker builds and the Terraform code. The SQL guard must keep 100 % branch coverage.
+- **Designed to cost $0.** The AWS design uses only always-free allowances ([ADR 0003](docs/adr/0003-serverless-hosting.md)).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    CSV[(vehicles.csv<br/>427K listings)] --> ETL
-    subgraph Spark cluster
-        ETL[ETL job<br/>extract · validate · normalize · aggregate]
+    CSV[(vehicles.csv<br/>426,880 listings)] --> ETL
+    subgraph Spark["Spark 3.5 cluster in Docker"]
+        ETL[Read, clean,<br/>normalize, aggregate]
     end
-    ETL -->|8 gold tables| GOLD[(Parquet)]
-    GOLD --> API[FastAPI + DuckDB<br/>11 endpoints]
-    API --> UI[React + TypeScript<br/>dashboard]
+    ETL -->|8 tables, 2.9 MB| GOLD[(Parquet)]
+    GOLD --> API[FastAPI + DuckDB]
+    API --> UI[React dashboard]
+    UI -->|question| API
+    API <-->|question and schema,<br/>SQL back| LLM[Language model<br/>Groq or Gemini]
 ```
 
-| Layer | Tech | Where |
+| Layer | Technology | Code |
 |---|---|---|
-| Processing | Apache Spark 3.5 (PySpark) | `backend/spark/jobs/` |
-| Storage | Parquet gold tables | `backend/data/gold/` (generated) |
-| API | FastAPI, DuckDB | `backend/main.py`, `backend/services.py`, `backend/repository.py` |
-| Frontend | React 19, TypeScript, Vite, React Router, Recharts, Vitest | `frontend/` |
-| Exploration | Jupyter + PySpark | `backend/notebooks/ETL_Process.ipynb` |
+| Processing | Apache Spark 3.5 (PySpark), one master and two workers | [`backend/spark/jobs`](backend/spark/jobs) |
+| Storage | Parquet, eight tables | [`docs/data-model.md`](docs/data-model.md) |
+| API | Python 3.13, FastAPI, DuckDB, sqlglot | [`backend`](backend) |
+| Interface | React 19, TypeScript, Vite, Recharts and hand-written SVG | [`frontend`](frontend) |
+| Infrastructure | Terraform for AWS: CloudFront, S3 and Lambda | [`infra`](infra) |
 
-## Data pipeline
+**Status:** the whole product runs locally with Docker Compose. The AWS infrastructure is written and tested, but not deployed yet.
 
-1. **Extract:** reads the CSV with a predefined 26-column schema and multi-line parsing (listing descriptions contain line breaks).
-2. **Validate:** keeps price $500–$1M, model years 1990–2025, odometer ≤ 500,000 and 2-letter US state codes. Corrupt rows are reported before they are filtered.
-3. **Normalize:** maps free-text model names to a catalog of 16 brands, with spelling fixes (`f150`, `f 350` → `f-150`, `f-350`) and removal of model years and noise words (`clean title`, `4x4`, trims…).
-4. **Aggregate and load:** writes average prices, the price/volume trend, mileage, market stats, condition distribution, the price histogram, geographic distribution and the top brands as Parquet gold tables.
+### From raw listings to tables
 
-## API
+1. **Read** the CSV with an explicit 26-column schema. Descriptions contain line breaks, so it is parsed as multi-line.
+2. **Clean:** keep listings priced between $500 and $1,000,000, from model years 1991 to 2025, that have a brand and a usable model. 354,649 remain.
+3. **Normalize** the model names sellers type by hand: `f 150`, `F150 Super Crew` and `f-150 xlt supercrew 4x4` all become `f-150`.
+4. **Aggregate** into the eight tables described in the [data model](docs/data-model.md).
 
-| Endpoint | Returns |
-|---|---|
-| `GET /api/brands` · `GET /api/models/{brand}` | Selector metadata |
-| `GET /api/market/stats` | Global market KPIs |
-| `GET /api/market/trend` | Average price vs. volume per year |
-| `GET /api/market/condition` | Vehicles by condition |
-| `GET /api/market/histogram` | Price distribution |
-| `GET /api/market/geo` | Listings by US state (heat map) |
-| `GET /api/market/brands?limit=10` | Top brands by volume |
-| `GET /api/vehicles/depreciation?brand=&model=` | Depreciation curve for a model |
-| `GET /api/vehicles/mileage?brand=&model=` | Price vs. mileage scatter |
-| `POST /api/ask` · `GET /api/ask/examples` | Ask the data: a question in plain English answered with validated, visible SQL ([security](docs/security.md)) |
+## Run it locally
 
-Interactive docs at `http://localhost:8000/docs`.
-
-## Run it
-
-Requirements: Docker and Docker Compose.
+You need Docker with Docker Compose, and the dataset: download `vehicles.csv` (1.4 GB) from [Kaggle](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data) into `backend/data/`.
 
 ```bash
 git clone https://github.com/Erenriquezp/AutoInsights.git
 cd AutoInsights
 
-# 1. Put the dataset at backend/data/vehicles.csv (not versioned)
-# 2. Start the Spark cluster, the API and the dashboard
+# Spark cluster, API and dashboard
 docker compose up -d --build
 
-# 3. Run the ETL on the cluster, then reload the API
+# Build the tables (about 2 minutes), then load them into the API
 docker exec -it spark-master /opt/spark/bin/spark-submit /app/etl_job.py
 docker compose restart backend
 ```
@@ -81,14 +79,40 @@ docker compose restart backend
 | Service | URL |
 |---|---|
 | Dashboard | http://localhost:5173 |
-| API + docs | http://localhost:8000/docs |
-| Spark master UI | http://localhost:8080 |
-| Spark workers | http://localhost:8081 · http://localhost:8082 |
+| API documentation | http://localhost:8000/docs |
+| Spark master | http://localhost:8080 |
 
-## Data
+**Ask the data** answers its six example questions without any key. To ask anything else, copy `.env.example` to `.env` and add a free [Groq](https://console.groq.com) or [Gemini](https://aistudio.google.com) key.
 
-[Used Cars Dataset](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data) by Austin Reese: Craigslist US vehicle listings, published on Kaggle under CC0 (public domain). Download `vehicles.csv` from Kaggle; it is not stored in this repository.
+## API
 
-## Team
+<details>
+<summary>Endpoints</summary>
 
-Built by Edison Enríquez, Ariel Elizalde and Mariel Milán.
+| Endpoint | Returns |
+|---|---|
+| `GET /api/brands` | Brands |
+| `GET /api/models/{brand}` | Models of a brand |
+| `GET /api/market/stats` | Market totals and averages |
+| `GET /api/market/trend` | Average price and listings per model year |
+| `GET /api/market/histogram` | Listings per price band |
+| `GET /api/market/mileage` | Listings per mileage band |
+| `GET /api/market/condition` | Listings per condition |
+| `GET /api/market/geo` | Listings and average price per state |
+| `GET /api/market/brands?limit=10` | Brands with the most listings |
+| `GET /api/vehicles/depreciation?brand=&model=` | Average price by model year for one model |
+| `GET /api/vehicles/mileage?brand=&model=` | Price and mileage sample for one model |
+| `GET /api/ask/examples` | Example questions |
+| `POST /api/ask` | Answer to a question, with its SQL |
+
+</details>
+
+## Contributing
+
+Setup, tests and conventions are in [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, follow the [security policy](SECURITY.md).
+
+## Credits
+
+Built by [Edison Enríquez](https://erenriquezp-portfolio.vercel.app). It started as a team project with Ariel Elizalde and Mariel Milán for the Big Data course at Universidad Central del Ecuador (2026); that version is tagged [`v1.0.0`](https://github.com/Erenriquezp/AutoInsights/tree/v1.0.0).
+
+Data: [Used Cars Dataset](https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data) by Austin Reese, public domain (CC0). Code: [MIT](LICENSE). The bundled fonts keep [their own licenses](frontend/public/fonts/README.md).

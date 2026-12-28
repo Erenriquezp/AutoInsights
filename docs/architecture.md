@@ -1,31 +1,9 @@
 # Architecture
 
-## v1: as built
+## Version 2
 
-Everything runs locally in Docker Compose.
-
-```mermaid
-flowchart LR
-    CSV[(vehicles.csv<br/>1.4 GB · 426,880 rows)] --> ETL
-    subgraph Spark["Spark 3.5 cluster (Docker)"]
-        ETL[ETL job<br/>extract · validate · normalize · aggregate]
-    end
-    ETL -->|8 pre-aggregated collections| DB[(MongoDB 6)]
-    DB --> API[FastAPI<br/>PyMongo]
-    API --> UI[React 19 + TS<br/>Vite dev server]
-```
-
-| Component | Responsibility | Code |
-|---|---|---|
-| ETL | Reads the CSV with an explicit 26-column schema, filters invalid rows, normalizes model names against a 16-brand catalog, computes 8 aggregates | `backend/spark/jobs/etl_job.py` |
-| MongoDB | Stores the aggregates (`precios_promedio`, `kpi_price_volume`, `kilometraje`, `estadisticas_mercado`, `distribucion_condicion`, `histograma_precios`, `distribucion_geo`, `top_brands`) | `docker-compose.yml` |
-| API | Read-only endpoints over the aggregates; depreciation is computed on request | `backend/main.py`, `backend/services.py` |
-| Dashboard | KPIs, price trend, depreciation, price vs. mileage, condition mix, price histogram, US map, top brands | `frontend/src/` |
-
-**Limits of v1:** no tests or CI, unpinned dependencies, hard-coded URLs and paths, a database that
-must always be running, a dev server in the frontend container, and no public deployment.
-
-## v2: target
+The pipeline, the API, the dashboard and "Ask the data" run today with Docker Compose. The AWS part of the
+diagram is written in Terraform and tested, but not deployed yet.
 
 Design constraint: **the public demo must run at $0** on always-free allowances, and everything is
 built and verified locally before it reaches the cloud.
@@ -70,3 +48,28 @@ flowchart LR
 | Local | Docker Compose: Spark ETL, API on local Parquet, UI, `FakeProvider` or a free LLM key | $0 |
 | Checks | Tests, linters, `terraform fmt`/`validate`, `tflint`, `trivy config`, `terraform plan` | $0 |
 | Cloud | `terraform apply` after the local stack and the plan are approved | $0 within always-free limits |
+
+## Where it started: v1
+
+The university project, tagged `v1.0.0`. Everything ran locally in Docker Compose, with MongoDB between the ETL and the API.
+
+```mermaid
+flowchart LR
+    CSV[(vehicles.csv<br/>1.4 GB · 426,880 rows)] --> ETL
+    subgraph Spark["Spark 3.5 cluster (Docker)"]
+        ETL[ETL job<br/>extract · validate · normalize · aggregate]
+    end
+    ETL -->|8 pre-aggregated collections| DB[(MongoDB 6)]
+    DB --> API[FastAPI<br/>PyMongo]
+    API --> UI[React 19 + TS<br/>Vite dev server]
+```
+
+| Component | Responsibility | Code |
+|---|---|---|
+| ETL | Reads the CSV with an explicit 26-column schema, filters invalid rows, normalizes model names against a brand catalog, computes 8 aggregates | `backend/spark/jobs/etl_job.py` |
+| MongoDB | Stores the aggregates (`precios_promedio`, `kpi_price_volume`, `kilometraje`, `estadisticas_mercado`, `distribucion_condicion`, `histograma_precios`, `distribucion_geo`, `top_brands`) | `docker-compose.yml` |
+| API | Read-only endpoints over the aggregates; depreciation is computed on request | `backend/main.py`, `backend/services.py` |
+| Dashboard | KPIs, price trend, depreciation, price vs. mileage, condition mix, price histogram, US map, top brands | `frontend/src/` |
+
+**Limits of v1:** no tests or CI, unpinned dependencies, hard-coded URLs and paths, a database that
+must always be running, a dev server in the frontend container, and no public deployment.
