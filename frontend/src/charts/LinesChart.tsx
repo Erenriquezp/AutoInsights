@@ -75,7 +75,7 @@ export default function LinesChart({ series, label, titleFor, formatX, formatVal
                     const value = row[`s${i}`];
                     return value === null || value === undefined
                       ? []
-                      : [{ name: single ? s.name : s.name, value: formatValue(value), swatch: single ? undefined : colors[i], dashed: i === 1 }];
+                      : [{ name: s.name, value: formatValue(value), swatch: single ? undefined : colors[i], dashed: i === 1 }];
                   })}
                 />
               );
@@ -86,9 +86,9 @@ export default function LinesChart({ series, label, titleFor, formatX, formatVal
               key={s.name}
               name={s.name}
               dataKey={`s${i}`}
-              type="monotone"
+              type="linear"
               stroke={colors[i]}
-              strokeWidth={2.25}
+              strokeWidth={3}
               strokeDasharray={i === 1 ? '6 4' : undefined}
               dot={false}
               activeDot={{ r: 5, fill: colors[i], stroke: CHART.surface, strokeWidth: 2 }}
@@ -108,8 +108,8 @@ export default function LinesChart({ series, label, titleFor, formatX, formatVal
                 fill={colors[i]}
                 stroke={CHART.surface}
                 strokeWidth={2}
-                // to the right of the point: on a falling curve that side is clear of the line
-                label={{ value: s.mark.text, position: 'right', offset: 10, ...CHART.label }}
+                // up and to the right of the point: on a falling curve that side is clear of the line
+                label={{ value: s.mark.text, position: 'right', offset: 8, dy: -14, ...CHART.label }}
               />
             );
           })}

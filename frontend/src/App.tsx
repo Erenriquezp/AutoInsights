@@ -20,7 +20,7 @@ export default function App() {
           <Suspense fallback={<Loading height={320} />}>
             <Routes>
               <Route path="/" element={<OverviewPage />} />
-              <Route path="/vehicle" element={<><PageIntro page="vehicle" /><VehiclePage /></>} />
+              <Route path="/vehicle" element={<VehiclePage />} />
               <Route path="/geography" element={<><PageIntro page="geography" /><GeographyPage /></>} />
               <Route path="/ask" element={<><PageIntro page="ask" /><AskPage /></>} />
               <Route path="/about" element={<><PageIntro page="about" /><AboutPage /></>} />

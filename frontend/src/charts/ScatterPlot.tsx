@@ -73,7 +73,7 @@ export default function ScatterPlot({
     <ChartFrame label={label} height={height} legend={series.map((s, i) => ({ name: s.name, color: line[i], dashed: i === 1 }))}>
       <ResponsiveContainer>
         <ScatterChart accessibilityLayer={false} margin={{ top: 12, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid stroke={CHART.grid} />
+          <CartesianGrid vertical={false} stroke={CHART.grid} />
           <XAxis
             {...CHART.axis}
             type="number"
@@ -133,7 +133,7 @@ export default function ScatterPlot({
               name={series[i].name}
               data={dots}
               fill={line[i]}
-              line={{ stroke: line[i], strokeWidth: 2.5, strokeDasharray: i === 1 ? '6 4' : undefined }}
+              line={{ stroke: line[i], strokeWidth: 3, strokeDasharray: i === 1 ? '6 4' : undefined }}
               lineJointType="monotoneX"
               shape={<MedianShape />}
               isAnimationActive={false}

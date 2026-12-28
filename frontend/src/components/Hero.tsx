@@ -67,9 +67,9 @@ export function PickSelect<T extends string | number>({ label, value, options, o
 }
 
 /** A word of the headline that opens something else: a search, for instance. */
-export function PickButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+export function PickButton({ id, label, onClick, children }: { id?: string; label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" className="pick" aria-label={label} onClick={onClick}>
+    <button type="button" id={id} className="pick" aria-label={label} onClick={onClick}>
       {children}
     </button>
   );

@@ -54,11 +54,6 @@
 .pick-select {
   position: relative;
   display: inline-block;
-  padding-bottom: 0.06em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
-  white-space: nowrap;
 }
 .pick-select:focus-within {
   outline: 2px solid var(--accent);
@@ -175,4 +170,10 @@
 .hero-pending {
   min-height: calc(clamp(20rem, 50vh, 30rem) + 16rem);
   display: grid;
+}
+
+/* something the hero could not do, said where it was asked for */
+.hero-problem {
+  margin-top: 1rem;
+  color: var(--danger);
 }

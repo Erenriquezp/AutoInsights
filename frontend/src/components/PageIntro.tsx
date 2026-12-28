@@ -1,7 +1,7 @@
 import { useI18n } from '../i18n/context';
 
 /** The heading of a page that does not open with a finding of its own yet. */
-export function PageIntro({ page }: { page: 'vehicle' | 'geography' | 'ask' | 'about' }) {
+export function PageIntro({ page }: { page: 'geography' | 'ask' | 'about' }) {
   const { t } = useI18n();
   return (
     <header className="page-intro">
