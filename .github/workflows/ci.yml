@@ -109,7 +109,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # read-only, for the tflint plugin download
 
   docker:
-    name: Docker (compose config, images build)
+    name: Docker (compose config, images build, API starts)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -124,9 +124,21 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
-          push: false
+          load: true
+          tags: autoinsights-api:ci
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+
+      # Compose mounts the code over the image, so a file missing from it only shows up here
+      - name: The API image starts on its own
+        run: |
+          docker run -d --name api -p 127.0.0.1:8000:8000 autoinsights-api:ci
+          for _ in $(seq 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs api
+          exit 1
 
       - name: Build production frontend image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
