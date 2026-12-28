@@ -36,7 +36,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Spark major/minor versions must match the MongoDB connector (mongo-spark-connector_2.12:3.0.1)
+      # The ETL and its tests are pinned to Spark 3.5
       - dependency-name: apache/spark
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: python
@@ -49,6 +49,3 @@ updates:
     target-branch: release/v2-cloud-platform
     schedule:
       interval: weekly
-    ignore:
-      - dependency-name: mongo
-        update-types: [version-update:semver-major]
