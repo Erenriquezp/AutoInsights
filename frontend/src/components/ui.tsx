@@ -44,6 +44,19 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   );
 }
 
+/** Two or three ways to see the same thing. Neutral on purpose: amber is for the data point chosen. */
+export function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
+  return (
+    <div className="toggle" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- table */
 
 export interface TableData {
@@ -196,14 +209,17 @@ export interface BarItem {
   value: number;
   display: string;
   highlight?: boolean;
+  /** a line above it: a second group starts here */
+  apart?: boolean;
 }
 
 export function BarList({ items, label }: { items: BarItem[]; label: string }) {
   const max = Math.max(...items.map((i) => i.value), 1);
   return (
     <ol className="bar-list" aria-label={label}>
-      {items.map((item) => (
-        <li key={item.label} className={item.highlight ? 'is-highlight' : undefined}>
+      {items.map((item, i) => (
+        // two rows of a query can carry the same name
+        <li key={`${item.label}-${i}`} className={[item.highlight && 'is-highlight', item.apart && 'is-apart'].filter(Boolean).join(' ') || undefined}>
           <span className="bar-label">{item.label}</span>
           <span className="bar-track" aria-hidden="true">
             <span className="bar-fill" style={{ width: `${Math.max(1, (item.value / max) * 100)}%` }} />

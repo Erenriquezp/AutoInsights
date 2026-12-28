@@ -26,6 +26,29 @@
   }
 }
 
+/* ---------------------------------------------------------------- toggle */
+
+.toggle {
+  display: inline-flex;
+  gap: 1.25rem;
+}
+.toggle button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.toggle button:hover {
+  color: var(--ink);
+}
+.toggle button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* ---------------------------------------------------------------- table base */
 
 .data-table {
@@ -43,21 +66,22 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  display: grid;
+  /* names as wide as the longest one, up to a share of the panel; then they wrap */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
 }
 .bar-list li {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr) minmax(3.75rem, auto);
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-3);
 }
-.bar-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
+/* the start of a second group: the lowest ones after the highest ones */
+.bar-list .is-apart {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--edge);
 }
 .bar-track {
   height: 0.5rem;

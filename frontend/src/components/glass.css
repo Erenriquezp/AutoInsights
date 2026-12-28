@@ -158,13 +158,6 @@
   }
 }
 
-.page-intro {
-  margin: 1.25rem 1.25rem 0.5rem;
-}
-.page-intro p {
-  margin-top: 0.5rem;
-  color: var(--ink-2);
-}
 
 /* the hero while its data is on its way, or when it did not come: the same height */
 .hero-pending {

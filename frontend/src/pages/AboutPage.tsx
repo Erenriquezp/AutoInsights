@@ -1,12 +1,23 @@
+import PipelineFlow from '../charts/PipelineFlow';
+import { Headline, Hero } from '../components/Hero';
 import { Icon } from '../components/Icon';
-import { Card, KpiStrip } from '../components/ui';
+import { Panel } from '../components/Panel';
 import { useI18n } from '../i18n/context';
-import './pages.css';
+import { CLEAN_LISTINGS, GOLD_TABLES, RAW_LISTINGS } from '../lib/facts';
+import './AboutPage.css';
 
 const REPO = 'https://github.com/Erenriquezp/AutoInsights';
 
 export default function AboutPage() {
-  const { t } = useI18n();
+  const { t, f, fill } = useI18n();
+  const { read, clean, normalize, aggregate } = t.about.stages;
+  const rows = { raw: f.number(RAW_LISTINGS), kept: f.number(CLEAN_LISTINGS), dropped: f.number(RAW_LISTINGS - CLEAN_LISTINGS) };
+  const stages = [
+    { ...read, figure: rows.raw },
+    { ...clean, figure: rows.kept },
+    normalize,
+    aggregate,
+  ];
   const links = [
     { href: 'https://www.kaggle.com/datasets/austinreese/craigslist-carstrucks-data', label: t.about.dataset },
     { href: REPO, label: t.about.code },
@@ -14,56 +25,53 @@ export default function AboutPage() {
     { href: 'https://erenriquezp-portfolio.vercel.app', label: t.about.portfolio },
   ];
   return (
-    <div className="about">
-      {/* what this is, and its three numbers, side by side */}
-      <Card className="about-intro" title={t.about.title}>
-        <div className="about-intro-body">
-          <p className="about-lead">{t.about.body}</p>
-          <KpiStrip nested lead={false} columns={3} label={t.about.factsLabel} items={t.about.facts.map(([value, label]) => ({ label, value }))} />
-        </div>
-      </Card>
-
-      {/* the pipeline is a sequence, so its steps are numbered and each hands over to the next */}
-      <Card title={t.about.pipelineTitle}>
-        <ol className="pipeline">
-          {t.about.steps.map((step, i) => (
-            <li key={step}>
-              <span className="pipeline-step" aria-hidden="true">
-                {i + 1}
-              </span>
-              <h3>{t.about.stepTitles[i]}</h3>
-              <p className="pipeline-figure">{t.about.stepFigures[i]}</p>
-              <p>{step}</p>
+    <>
+      <Hero>
+        <Headline template={t.about.headline} slots={{ raw: rows.raw }}>
+          {t.about.intro}
+        </Headline>
+        <PipelineFlow
+          read={RAW_LISTINGS}
+          kept={CLEAN_LISTINGS}
+          tables={GOLD_TABLES}
+          dropped={fill(t.about.dropped, rows)}
+          label={fill(t.about.flowLabel, rows)}
+        />
+        <ol className="stages">
+          {stages.map((stage) => (
+            <li key={stage.name}>
+              <h2>{stage.name}</h2>
+              <strong>{stage.figure}</strong>
+              <p>{stage.body}</p>
             </li>
           ))}
         </ol>
-      </Card>
-
-      <div className="about-pair">
-        <Card title={t.about.askTitle}>
-          <ol className="ask-flow">
-            {t.about.askFlow.map((stage) => (
-              <li key={stage}>{stage}</li>
+      </Hero>
+      <div className="panels">
+        <Panel title={t.about.askTitle}>
+          <ol className="path">
+            {t.about.askSteps.map(([step, detail]) => (
+              <li key={step}>
+                {step}
+                <span>{detail}</span>
+              </li>
             ))}
           </ol>
-          <p>{t.about.askBody}</p>
-        </Card>
-        <Card title={t.about.sourceTitle}>
-          <p>{t.about.source}</p>
-          <ul className="about-links">
+        </Panel>
+        <Panel title={t.about.sourceTitle} help={t.about.source}>
+          <ul className="links">
             {links.map((link) => (
               <li key={link.href}>
                 <a href={link.href} target="_blank" rel="noreferrer">
-                  <span>{link.label}</span>
+                  {link.label}
                   <Icon name="external" size={16} />
                 </a>
               </li>
             ))}
           </ul>
-        </Card>
+        </Panel>
       </div>
-
-      <p className="about-author">{t.about.author}</p>
-    </div>
+      <p className="page-note">{t.about.author}</p>
+    </>
   );
 }

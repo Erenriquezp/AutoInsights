@@ -98,12 +98,13 @@
      also dashed wherever it is a line, so the pair never depends on hue alone. */
   --series-a: #33a0b5;
   --series-b: #977aea;
-  /* magnitude, five classes: on a dark ground more is brighter. Labels flip ink at step 3. */
-  --seq-1: #255a67;
-  --seq-2: #2d7180;
-  --seq-3: #3fa3b5;
-  --seq-4: #62cfe1;
-  --seq-5: #b9f1f8;
+  /* magnitude, six fixed steps: on a dark ground more is brighter */
+  --step-1: #23505c;
+  --step-2: #2d6b79;
+  --step-3: #38899b;
+  --step-4: #4fb0c3;
+  --step-5: #86dcea;
+  --step-6: #d6f7fb;
   /* an ordered scale of six, best first */
   --ord-1: #d6f7fb;
   --ord-2: #9fe6f1;

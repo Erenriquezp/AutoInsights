@@ -7,6 +7,7 @@ import { BarList, EmptyState, ErrorState, Loading } from '../components/ui';
 import { useI18n } from '../i18n/context';
 import { api } from '../lib/api';
 import { commonYears, gapKind, moveYear, priceGap, type YearPoint } from '../lib/curve';
+import { RAW_LISTINGS } from '../lib/facts';
 import { brandName } from '../lib/format';
 import { histogramMedian } from '../lib/stats';
 import type { BrandCount, ConditionCount, MarketStats, MileageDistribution, PriceBucket, YearTrend } from '../lib/types';
@@ -20,9 +21,6 @@ const MIN_MARKET_YEAR_LISTINGS = 100;
 
 /** The comparison the page opens with: the newest year against one five years older. */
 const YEARS_APART = 5;
-
-/** Rows the ETL read from the source file, before cleaning (the API serves only the clean count). */
-const RAW_LISTINGS = 426_880;
 
 /** Width of a price band in the histogram the API returns. */
 const PRICE_BAND = 2000;

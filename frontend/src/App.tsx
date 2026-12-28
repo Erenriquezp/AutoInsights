@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Loading } from './components/ui';
 import { I18nProvider } from './i18n/I18nProvider';
 import { AppShell } from './layout/AppShell';
-import { PageIntro } from './components/PageIntro';
 
 // One chunk per page: a visitor downloads only the charts of the page they open.
 const OverviewPage = lazy(() => import('./pages/OverviewPage'));
@@ -21,9 +20,9 @@ export default function App() {
             <Routes>
               <Route path="/" element={<OverviewPage />} />
               <Route path="/vehicle" element={<VehiclePage />} />
-              <Route path="/geography" element={<><PageIntro page="geography" /><GeographyPage /></>} />
-              <Route path="/ask" element={<><PageIntro page="ask" /><AskPage /></>} />
-              <Route path="/about" element={<><PageIntro page="about" /><AboutPage /></>} />
+              <Route path="/geography" element={<GeographyPage />} />
+              <Route path="/ask" element={<AskPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

@@ -1,0 +1,89 @@
+/* the four stages stand under the quarter of the drawing they explain */
+.stages {
+  margin-block: 1rem 1.25rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+}
+.stages h2 {
+  color: var(--ink-2);
+  font: 400 var(--type-body) / 1.5 var(--font-sans);
+}
+.stages strong {
+  display: block;
+  font: 500 var(--type-section) / 1.2 var(--font-display);
+}
+.stages p {
+  max-width: 32ch;
+  margin-top: 0.5rem;
+  color: var(--ink-2);
+}
+
+.path {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path li {
+  position: relative;
+  padding: 0 0 1.25rem 2rem;
+}
+.path li:last-child {
+  padding-bottom: 0;
+}
+.path li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--data);
+}
+.path li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 0.3125rem;
+  top: 1.375rem;
+  bottom: -0.3rem;
+  width: 2px;
+  background: var(--data-quiet);
+}
+.path span {
+  display: block;
+  color: var(--ink-2);
+}
+
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.links a {
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.links a:hover {
+  border-color: var(--ink-2);
+}
+
+@container page (max-width: 46rem) {
+  .stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container page (max-width: 30rem) {
+  .stages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
