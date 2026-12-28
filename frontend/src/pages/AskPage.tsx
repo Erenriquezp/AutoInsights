@@ -1,18 +1,23 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { STATE_NAMES } from '../charts/usStates';
-import { BarList, Button, Card, DataTable, KpiStrip, Loading } from '../components/ui';
-import { useI18n } from '../i18n/context';
+import { Hero } from '../components/Hero';
+import { Panel } from '../components/Panel';
+import { BarList, Button, DataTable, Loading } from '../components/ui';
+import { useI18n, type I18n } from '../i18n/context';
 import type { Messages } from '../i18n/en';
+import { answerPoints, findingOf, sqlTokens, type Cell } from '../lib/answer';
 import { api, ApiError } from '../lib/api';
 import { brandName, modelName, type Formatters } from '../lib/format';
 import type { AskAnswer } from '../lib/types';
 import { useApi } from '../lib/useApi';
-import './pages.css';
+import './AskPage.css';
 
-const TrendChart = lazy(() => import('../charts/TrendChart'));
+const LinesChart = lazy(() => import('../charts/LinesChart'));
+
+/** The API refuses longer questions. */
+const MAX_LENGTH = 300;
 
 type Status = { kind: 'idle' } | { kind: 'asking' } | { kind: 'answer'; answer: AskAnswer } | { kind: 'error'; message: string };
-type Cell = string | number | null;
 
 function errorMessage(error: unknown, t: Messages): string {
   if (!(error instanceof ApiError)) return t.ask.errors.generic;
@@ -21,7 +26,7 @@ function errorMessage(error: unknown, t: Messages): string {
   return known[error.code] ?? (error.status === 422 ? t.ask.tooShort : t.ask.errors.generic);
 }
 
-const isYear = (column: string) => /(^|_)year$/.test(column);
+const isYear = (column: string) => /(^|_)year$/.test(column) && !/price/.test(column);
 
 /** A column's name as people say it: the known ones are translated, the rest lose their underscores. */
 function columnTitle(column: string, t: Messages): string {
@@ -47,17 +52,36 @@ function cellFormatter(column: string, t: Messages, f: Formatters): (value: Cell
   return (value) => (typeof value === 'number' ? f.number(Number.isInteger(value) ? value : Math.round(value * 100) / 100) : (value ?? '—'));
 }
 
+/** What the answer says, when its rows allow saying it. */
+function titleOf(answer: AskAnswer, t: Messages, f: Formatters, fill: I18n['fill']): string {
+  const { columns, chart } = answer;
+  const finding = findingOf(answer);
+  const show = (name: string | null, value: Cell) => cellFormatter(name ?? '', t, f)(value);
+  if (finding.kind === 'leads') return fill(t.ask.leads, { name: show(chart.x, finding.name), value: show(chart.y, finding.value) });
+  if (finding.kind === 'change')
+    return fill(t.ask.change, {
+      from: show(chart.x, finding.from),
+      start: show(chart.y, finding.start),
+      to: show(chart.x, finding.to),
+      end: show(chart.y, finding.end),
+    });
+  return chart.type === 'number' ? columnTitle(chart.y ?? columns[0], t) : t.ask.answer;
+}
+
 export default function AskPage() {
-  const { t } = useI18n();
+  const { t, f, fill } = useI18n();
   const examples = useApi(api.askExamples, []);
   const [question, setQuestion] = useState('');
   const [asked, setAsked] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
-  const [copied, setCopied] = useState(false);
+  const asking = status.kind === 'asking';
+  const failed = status.kind === 'error';
 
   // `shown` is what the box displays; `text` is what is sent (an example goes out in its
   // original English, which the offline model also understands)
   async function ask(text: string, shown = text) {
+    // one question at a time: each one spends the free quota
+    if (asking) return;
     const q = text.trim();
     if (q.length < 3) {
       setStatus({ kind: 'error', message: t.ask.tooShort });
@@ -65,7 +89,6 @@ export default function AskPage() {
     }
     setQuestion(shown.trim());
     setAsked(q);
-    setCopied(false);
     setStatus({ kind: 'asking' });
     try {
       setStatus({ kind: 'answer', answer: await api.ask(q) });
@@ -79,149 +102,171 @@ export default function AskPage() {
     void ask(question);
   }
 
-  async function copy(sql: string) {
-    try {
-      await navigator.clipboard.writeText(sql);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+  // Enter asks, Shift+Enter breaks the line; while an accent is being composed it does neither
+  function onKey(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    void ask(question);
   }
-
-  // "Copied" is a confirmation, not a state: it goes back after a moment
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2500);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const failed = status.kind === 'error';
 
   return (
     <>
-      <Card className="ask-box">
-        <form onSubmit={submit} className="ask-form">
-          <label className="field ask-field">
-            {t.ask.label}
-            <input
-              type="text"
+      <Hero>
+        <h1 className="visually-hidden">{t.pages.ask.title}</h1>
+        <form onSubmit={submit} className="question">
+          {/* the hidden copy of the text gives the box its height */}
+          <span className="question-box" data-text={`${question || t.ask.placeholder} `}>
+            <textarea
+              rows={1}
               value={question}
-              onChange={(e) => setQuestion(e.target.value)}
+              onChange={(event) => setQuestion(event.target.value)}
+              onKeyDown={onKey}
               placeholder={t.ask.placeholder}
-              maxLength={300}
-              autoComplete="off"
+              maxLength={MAX_LENGTH}
+              aria-label={t.ask.label}
               aria-invalid={failed}
               aria-describedby={failed ? 'ask-error' : 'ask-notice'}
+              enterKeyHint="send"
             />
-          </label>
-          <Button type="submit" variant="primary" disabled={status.kind === 'asking'}>
-            {status.kind === 'asking' ? t.ask.asking : t.ask.submit}
+          </span>
+          {/* it stays enabled while it asks, so the keyboard does not lose its place */}
+          <Button type="submit" variant="primary" aria-disabled={asking}>
+            {asking ? t.ask.asking : t.ask.submit}
           </Button>
         </form>
-        {/* what went wrong sits right under the box it is about */}
         {failed && (
-          <p id="ask-error" className="field-error" role="alert">
+          <p id="ask-error" className="hero-problem" role="alert">
             {status.message}
           </p>
+        )}
+        {examples.status === 'ready' && examples.data.length > 0 && (
+          <ul className="examples" aria-label={t.ask.examples}>
+            {examples.data.map((example) => {
+              const label = t.ask.exampleLabels[example] ?? example;
+              return (
+                <li key={example}>
+                  <button type="button" aria-pressed={asked === example} onClick={() => void ask(example, label)}>
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
         <p id="ask-notice" className="ask-notice">
           {t.ask.notice}
         </p>
-        {examples.status === 'ready' && examples.data.length > 0 && (
-          <div className="ask-examples">
-            <p>{t.ask.examples}</p>
-            <ul>
-              {examples.data.map((example) => {
-                const label = t.ask.exampleLabels[example] ?? example;
-                return (
-                  <li key={example}>
-                    <button type="button" className="chip" aria-pressed={asked === example} onClick={() => void ask(example, label)}>
-                      {label}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-      </Card>
+      </Hero>
 
-      <div aria-live="polite" className="ask-result">
-        {status.kind === 'asking' && <Loading height={280} />}
-        {status.kind === 'answer' && <Answer answer={status.answer} asked={question} copied={copied} onCopy={copy} />}
-      </div>
+      {/* read out when it changes: the finding, not every row. Always here, or it would not be heard */}
+      <p className="visually-hidden" role="status">
+        {asking ? t.ask.asking : status.kind === 'answer' ? titleOf(status.answer, t, f, fill) : ''}
+      </p>
+      {asking && (
+        <div className="panels answer">
+          {[0, 1].map((i) => (
+            <div key={i} className="panel">
+              <Loading height={320} />
+            </div>
+          ))}
+        </div>
+      )}
+      {status.kind === 'answer' && <Answer answer={status.answer} />}
     </>
   );
 }
 
-function Answer({ answer, asked, copied, onCopy }: { answer: AskAnswer; asked: string; copied: boolean; onCopy: (sql: string) => void }) {
+function Answer({ answer }: { answer: AskAnswer }) {
   const { t, f, fill } = useI18n();
   const { columns, rows, chart } = answer;
   const titles = columns.map((c) => columnTitle(c, t));
   const formats = columns.map((c) => cellFormatter(c, t, f));
+  const [xi, yi] = [chart.x, chart.y].map((name, i) => Math.max(0, name ? columns.indexOf(name) : i));
+  const [showX, showY] = [formats[xi], formats[yi]];
+  const leads = findingOf(answer).kind === 'leads';
+  const points = answerPoints(answer);
+  const count = rows.length === 1 ? t.ask.rowsOne : fill(t.ask.rows, { count: f.number(rows.length) });
+  const title = titleOf(answer, t, f, fill);
   const table = {
-    caption: t.ask.answer,
+    caption: title,
     columns: titles,
     rows: rows.map((r) => r.map((cell, i) => formats[i](cell))),
     numeric: columns.map((_, i) => i).filter((i) => typeof rows[0]?.[i] === 'number' && !isYear(columns[i])),
   };
-  const xi = Math.max(0, chart.x ? columns.indexOf(chart.x) : 0);
-  const yi = Math.max(0, chart.y ? columns.indexOf(chart.y) : 1);
-  const money = /price/.test(columns[yi] ?? '');
 
   let body;
-  if (rows.length === 0) body = <p className="card-help">{t.ask.emptyAnswer}</p>;
-  else if (chart.type === 'number') body = <KpiStrip nested label={t.ask.answer} items={[{ label: titles[0], value: formats[0](rows[0][0]) }]} />;
-  else if (chart.type === 'bar')
+  if (rows.length === 0) body = <p>{t.ask.emptyAnswer}</p>;
+  else if (chart.type === 'number') body = <p className="answer-number">{showY(rows[0][yi])}</p>;
+  else if (chart.type === 'bar' && points.length > 0)
     body = (
       <BarList
-        label={t.ask.answer}
-        items={rows.map((r, i) => ({ label: formats[xi](r[xi]), value: Number(r[yi]), display: formats[yi](r[yi]), highlight: i === 0 }))}
+        label={title}
+        items={points.map((p, i) => ({ label: showX(p.x), value: p.y, display: showY(p.y), highlight: leads && i === 0 }))}
       />
     );
-  else if (chart.type === 'line')
+  else if (chart.type === 'line' && points.length > 1)
     body = (
-      <Suspense fallback={<Loading height={280} />}>
-        <TrendChart
-          label={`${t.ask.answer}. ${asked}`}
-          data={rows.map((r) => ({ key: String(r[xi]), label: formats[xi](r[xi]), value: Number(r[yi]), title: `${titles[xi]} ${formats[xi](r[xi])}` }))}
-          formatValue={(v) => formats[yi](v)}
-          formatAxis={money ? f.compactMoney : f.number}
-          valueName={titles[yi] ?? ''}
-          height={280}
+      <Suspense fallback={<Loading height={300} />}>
+        <LinesChart
+          label={title}
+          series={[{ name: titles[yi], points: points.map((p) => ({ x: Number(p.x), y: p.y })) }]}
+          titleFor={(x) => `${titles[xi]} ${x}`}
+          formatX={String}
+          formatValue={showY}
+          formatAxis={/price/.test(columns[yi]) ? f.compactMoney : f.number}
+          height={300}
         />
       </Suspense>
     );
   else body = <DataTable {...table} />;
 
+  const drawn = body.type !== DataTable && chart.type !== 'number' && rows.length > 0;
   return (
-    <div className="grid">
-      <Card
-        className="wide"
-        title={t.ask.answer}
-        help={asked}
-        footnote={rows.length === 1 ? t.ask.rowsOne : fill(t.ask.rows, { count: f.number(rows.length) })}
-        table={chart.type !== 'table' && chart.type !== 'number' && rows.length > 0 ? table : undefined}
-      >
+    <div className="panels answer">
+      <Panel title={title} help={rows.length > 0 && chart.type !== 'number' ? count : undefined} table={drawn ? table : undefined}>
         {body}
-      </Card>
-      <Card className="narrow ask-how" title={t.ask.sqlTitle} help={t.ask.sqlHelp}>
-        <pre className="sql-block">
-          <code>{answer.sql}</code>
-        </pre>
-        <Button className="copy-button" icon={copied ? 'check' : 'copy'} onClick={() => onCopy(answer.sql)}>
-          <span aria-live="polite">{copied ? t.ask.copied : t.ask.copy}</span>
-        </Button>
-        <ul className="ask-guard">
-          <li>{t.ask.guardReadOnly}</li>
-          <li>{t.ask.guardLimits}</li>
-          <li>
-            {fill(t.ask.provider, {
-              provider: answer.provider === 'fake' ? t.ask.providerFake : `${t.ask.providerNames[answer.provider] ?? answer.provider} (${answer.model})`,
-            })}
-          </li>
-        </ul>
-      </Card>
+      </Panel>
+      <Query answer={answer} />
     </div>
+  );
+}
+
+/** The query that produced the answer, always in view: it is what makes the answer checkable. */
+function Query({ answer }: { answer: AskAnswer }) {
+  const { t, fill } = useI18n();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  async function copy() {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(answer.sql);
+      setCopied(true);
+      // "Copied" is a confirmation, not a state: it goes back after a moment
+      timer.current = window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <Panel title={t.ask.sqlTitle} help={t.ask.sqlHelp}>
+      <pre className="sql">
+        <code>{sqlTokens(answer.sql).map((token, i) => (token.keyword ? <b key={i}>{token.text}</b> : token.text))}</code>
+      </pre>
+      <Button className="sql-copy" onClick={() => void copy()}>
+        <span aria-live="polite">{copied ? t.ask.copied : t.ask.copy}</span>
+      </Button>
+      <ul className="sql-facts">
+        <li>{t.ask.guardReadOnly}</li>
+        <li>{t.ask.guardLimits}</li>
+        <li>
+          {fill(t.ask.provider, {
+            provider: answer.provider === 'fake' ? t.ask.providerFake : `${t.ask.providerNames[answer.provider] ?? answer.provider} (${answer.model})`,
+          })}
+        </li>
+      </ul>
+    </Panel>
   );
 }

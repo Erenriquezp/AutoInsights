@@ -1,161 +1,155 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import StateMap, { type StateValue } from '../charts/StateMap';
+import { useState } from 'react';
+import StateMap from '../charts/StateMap';
 import { STATE_NAMES } from '../charts/usStates';
-import { Card, ErrorState, KpiStrip, Loading, Segmented } from '../components/ui';
+import { Headline, Hero, PickSelect } from '../components/Hero';
+import { Panel, TableDetails } from '../components/Panel';
+import { BarList, ErrorState, Loading, Toggle } from '../components/ui';
 import { useI18n } from '../i18n/context';
 import { api } from '../lib/api';
 import type { StateStats } from '../lib/types';
+import { LISTING_CUTS, PRICE_CUTS, stepOf, stepRanges } from '../lib/stats';
 import { useApi } from '../lib/useApi';
-import './pages.css';
+import './GeographyPage.css';
 
 type Metric = 'listings' | 'price';
 
 const stateName = (code: string) => STATE_NAMES[code] ?? code.toUpperCase();
 
 export default function GeographyPage() {
-  const { t, f, fill } = useI18n();
+  const { t } = useI18n();
   const states = useApi(api.states, []);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [metric, setMetric] = useState<Metric>('listings');
-
-  const total = states.status === 'ready' ? states.data.reduce((sum, s) => sum + s.count, 0) : 0;
-  const sorted = useMemo(
-    () => (states.status === 'ready' ? [...states.data].sort((a, b) => b.count - a.count) : []),
-    [states],
-  );
-  const values = useMemo(
-    () =>
-      Object.fromEntries(
-        sorted.map((s): [string, StateValue] => [
-          s.state,
-          {
-            value: metric === 'listings' ? s.count : s.avg_price,
-            lines: [fill(t.geography.listingsLine, { count: f.number(s.count) }), fill(t.geography.priceLine, { price: f.money(s.avg_price) })],
-          },
-        ]),
-      ),
-    [sorted, metric, f, t, fill],
-  );
-
-  if (states.status === 'loading') return <Loading height={420} />;
-  if (states.status === 'error') {
-    return (
-      <Card>
-        <ErrorState error={states.error} onRetry={states.retry} height={320} />
-      </Card>
-    );
-  }
-
-  const current = sorted.find((s) => s.state === (selected ?? sorted[0]?.state));
-
+  if (states.status === 'ready' && states.data.length > 0) return <States states={states.data} />;
   return (
-    <div className="grid">
-      <Card
-        className="wide"
-        title={t.geography.mapTitle}
-        help={`${t.geography.mapHelp} ${metric === 'listings' ? t.geography.mapHelpListings : t.geography.mapHelpPrice}`}
-        actions={
-          <Segmented
-            label={t.geography.colorBy}
-            value={metric}
-            onChange={setMetric}
-            options={[
-              { value: 'listings', label: t.geography.listings },
-              { value: 'price', label: t.geography.avgPrice },
-            ]}
-          />
-        }
-      >
-        <StateMap
-          values={values}
-          selected={current?.state ?? null}
-          onSelect={setSelected}
-          label={t.geography.mapTitle}
-          legendTitle={metric === 'listings' ? t.geography.legendListings : t.geography.legendPrice}
-          formatValue={metric === 'listings' ? f.number : f.money}
-        />
-        {current && (
-          <div className="geo-selected" aria-live="polite">
-            <KpiStrip
-              nested
-              lead={false}
-              columns={3}
-              label={t.geography.selected}
-              items={[
-                { label: t.geography.selected, value: stateName(current.state), text: true },
-                {
-                  label: t.geography.listings,
-                  value: f.number(current.count),
-                  note: fill(t.geography.listingsNote, { pct: f.percent((current.count / total) * 100), rank: sorted.indexOf(current) + 1, total: sorted.length }),
-                },
-                { label: t.geography.avgPrice, value: f.money(current.avg_price) },
-              ]}
-            />
-          </div>
-        )}
-      </Card>
-
-      <Card className="narrow geo-list" title={t.geography.tableTitle} help={t.geography.tableHelp}>
-        <StateList states={sorted} selected={current?.state ?? null} onSelect={setSelected} />
-      </Card>
-    </div>
+    <Hero>
+      <h1 className="visually-hidden">{t.pages.geography.title}</h1>
+      <div className="hero-pending">
+        {states.status === 'loading' ? <Loading /> : <ErrorState error={states.error} onRetry={states.retry} />}
+      </div>
+    </Hero>
   );
 }
 
-/**
- * Every state as a row: a bar for its listings, its average price. The list and the map
- * share one selection: choosing a state in either marks it in both.
- */
-function StateList({ states, selected, onSelect }: { states: StateStats[]; selected: string | null; onSelect: (code: string) => void }) {
-  const { t, f } = useI18n();
-  const region = useRef<HTMLDivElement>(null);
-  const max = Math.max(1, ...states.map((s) => s.count));
+function States({ states }: { states: StateStats[] }) {
+  const { t, f, fill } = useI18n();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [metric, setMetric] = useState<Metric>('listings');
 
-  // bring the chosen row into view inside the list only: the page itself must not jump
-  useEffect(() => {
-    const box = region.current;
-    const row = box?.querySelector<HTMLElement>('tr[data-selected="true"]');
-    if (!box || !row) return;
-    const head = box.querySelector('thead')?.getBoundingClientRect().height ?? 0;
-    const top = row.offsetTop - head;
-    if (top < box.scrollTop) box.scrollTop = top;
-    else if (row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight;
-  }, [selected]);
+  const byCount = [...states].sort((a, b) => b.count - a.count);
+  const byPrice = [...states].sort((a, b) => b.avg_price - a.avg_price);
+  const total = states.reduce((sum, s) => sum + s.count, 0);
+  // weighted by listings: the same national average as the market figures
+  const national = states.reduce((sum, s) => sum + s.count * s.avg_price, 0) / total;
+  const current = byCount.find((s) => s.state === chosen) ?? byCount[0];
+  const share = (current.count / total) * 100;
+  const gap = (current.avg_price / national - 1) * 100;
+
+  const cuts = metric === 'listings' ? LISTING_CUTS : PRICE_CUTS;
+  const show = metric === 'listings' ? f.number : f.money;
+  const ranges = stepRanges(cuts).map(({ from, to }) =>
+    from === null ? fill(t.geography.under, { value: show(cuts[0]) }) : to === null ? fill(t.geography.orMore, { value: show(from) }) : `${show(from)}–${show(to)}`,
+  );
+  const metrics = [
+    { value: 'listings' as const, label: t.geography.listings },
+    { value: 'price' as const, label: t.geography.avgPrice },
+  ];
+  const topThree = byCount.slice(0, 3).reduce((sum, s) => sum + s.count, 0);
+  const [highest, lowest] = [byPrice[0], byPrice[byPrice.length - 1]];
+  const priceBar = (s: StateStats, i: number) => ({
+    label: stateName(s.state),
+    value: s.avg_price,
+    display: f.money(s.avg_price),
+    highlight: s === highest || s === lowest,
+    apart: i === 5,
+  });
 
   return (
-    <div ref={region} className="table-region state-list" tabIndex={0} role="region" aria-label={t.geography.tableTitle}>
-      <table className="data-table">
-        <caption className="visually-hidden">{t.geography.tableTitle}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t.geography.state}</th>
-            <th scope="col" className="num">
-              {t.geography.listings}
-            </th>
-            <th scope="col" className="num">
-              {t.geography.avgPrice}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {states.map((s) => (
-            <tr key={s.state} data-selected={selected === s.state}>
-              <th scope="row">
-                <button type="button" className="state-pick" aria-pressed={selected === s.state} onClick={() => onSelect(s.state)}>
-                  {stateName(s.state)}
-                </button>
-              </th>
-              <td className="num">
-                {f.number(s.count)}
-                <span className="cell-bar" aria-hidden="true">
-                  <span style={{ width: `${Math.max(1, (s.count / max) * 100)}%` }} />
-                </span>
-              </td>
-              <td className="num">{f.money(s.avg_price)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <Hero>
+        <Headline
+          template={t.geography.headline}
+          slots={{
+            state: (
+              <PickSelect
+                label={t.geography.state}
+                value={current.state}
+                options={states.map((s) => ({ value: s.state, label: stateName(s.state) })).sort((a, b) => a.label.localeCompare(b.label))}
+                onChange={setChosen}
+              />
+            ),
+            pct: f.percent(share, share < 0.1 ? 2 : 1),
+            price: f.money(current.avg_price),
+          }}
+          actions={<Toggle label={t.geography.colorBy} value={metric} options={metrics} onChange={setMetric} />}
+        >
+          {t.geography.intro}
+        </Headline>
+        <div className="geo">
+          <dl className="geo-figures">
+            <div>
+              <dt>{t.geography.listings}</dt>
+              <dd>
+                <strong>{f.number(current.count)}</strong>
+                {fill(t.geography.rank, { rank: byCount.indexOf(current) + 1, total: byCount.length })}
+              </dd>
+            </div>
+            <div>
+              <dt>{t.geography.avgPrice}</dt>
+              <dd>
+                <strong>{f.money(current.avg_price)}</strong>
+                {Math.round(Math.abs(gap)) === 0
+                  ? t.geography.equal
+                  : fill(gap > 0 ? t.geography.above : t.geography.below, { pct: f.percent(Math.abs(gap), 0) })}
+              </dd>
+            </div>
+          </dl>
+          <ul className="map-legend" aria-label={`${t.geography.legend}: ${metrics.find((m) => m.value === metric)?.label}`}>
+            {ranges
+              .map((range, step) => (
+                <li key={step}>
+                  <span className="map-swatch" data-step={step} aria-hidden="true" />
+                  {range}
+                </li>
+              ))
+              .reverse()}
+          </ul>
+          <StateMap
+            label={t.geography.tableTitle}
+            selected={current.state}
+            onSelect={setChosen}
+            values={Object.fromEntries(
+              states.map((s) => [
+                s.state,
+                {
+                  step: stepOf(metric === 'listings' ? s.count : s.avg_price, cuts),
+                  rows: [
+                    { name: t.geography.listings, value: f.number(s.count) },
+                    { name: t.geography.avgPrice, value: f.money(s.avg_price) },
+                  ],
+                },
+              ]),
+            )}
+          />
+        </div>
+        <TableDetails
+          table={{
+            caption: t.geography.tableTitle,
+            columns: [t.geography.state, t.geography.listings, t.geography.avgPrice],
+            numeric: [1, 2],
+            rows: byCount.map((s) => [stateName(s.state), f.number(s.count), f.money(s.avg_price)]),
+          }}
+        />
+      </Hero>
+      <div className="panels">
+        <Panel title={fill(t.geography.topTitle, { pct: f.percent((topThree / total) * 100, 0) })} help={t.geography.topHelp}>
+          <BarList
+            label={t.geography.topHelp}
+            items={byCount.slice(0, 10).map((s, i) => ({ label: stateName(s.state), value: s.count, display: f.number(s.count), highlight: i < 3 }))}
+          />
+        </Panel>
+        <Panel title={fill(t.geography.priceTitle, { high: stateName(highest.state), low: stateName(lowest.state) })} help={t.geography.priceHelp}>
+          <BarList label={t.geography.priceHelp} items={[...byPrice.slice(0, 5), ...byPrice.slice(-5)].map(priceBar)} />
+        </Panel>
+      </div>
+    </>
   );
 }

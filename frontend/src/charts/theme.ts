@@ -18,15 +18,15 @@ export const CHART = {
   cursorLine: { stroke: 'var(--ink-3)', strokeWidth: 1, strokeDasharray: '3 3' },
   axis: {
     stroke: 'var(--edge-control)',
-    tick: { fill: 'var(--ink-2)', fontSize: 12, fontFamily: FONT },
+    tick: { fill: 'var(--ink-3)', fontSize: 14, fontFamily: FONT },
     tickLine: false,
     axisLine: false,
   },
-  label: { fill: 'var(--ink)', fontSize: 12, fontWeight: 600, fontFamily: FONT },
+  label: { fill: 'var(--ink)', fontSize: 14, fontWeight: 400, fontFamily: FONT },
 } as const;
 
 /** Width of a y-axis that fits its longest tick label (Spanish "100 mil $" is longer than "$100K"). */
 export function axisWidth(labels: string[]): number {
   const longest = Math.max(0, ...labels.map((l) => l.length));
-  return Math.max(36, Math.round(longest * 7 + 18));
+  return Math.max(40, Math.round(longest * 8 + 14));
 }

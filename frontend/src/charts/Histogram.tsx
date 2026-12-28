@@ -1,8 +1,7 @@
-import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { ChartTooltip } from '../components/ui';
-import { niceScale } from '../lib/stats';
 import { ChartFrame } from './ChartFrame';
-import { axisWidth, CHART } from './theme';
+import { CHART } from './theme';
 
 export interface HistogramBin {
   /** where the bin starts, in the unit of the x-axis */
@@ -20,26 +19,23 @@ interface HistogramProps {
   /** x-axis labels, shown only for bins that start on a multiple of `tickEvery` */
   formatTick: (start: number) => string;
   tickEvery: number;
-  /** a reference value on the x-axis (the median) and the words printed next to it */
-  marker?: { value: number; text: string };
+  /** reference values on the x-axis, lowest first, and the word printed beside each */
+  markers?: { value: number; text: string }[];
   height?: number;
 }
 
-/** How many things fall in each band of a measure: touching bars, round ticks, one reference line. */
-export default function Histogram({ bins, label, countName, formatCount, formatTick, tickEvery, marker, height = 240 }: HistogramProps) {
-  const scale = niceScale(Math.max(0, ...bins.map((b) => b.count)));
+/** How many things fall in each band of a measure: touching bars, round ticks, reference lines.
+    The counts have no axis: the shape is the message, and the tooltip and the table have them. */
+export default function Histogram({ bins, label, countName, formatCount, formatTick, tickEvery, markers = [], height = 200 }: HistogramProps) {
   const ticks = bins.filter((b) => b.start % tickEvery === 0).map((b) => b.start);
-  // the bar the marker falls in; the line is drawn through its middle
-  const markerBin = marker ? [...bins].reverse().find((b) => b.start <= marker.value) : undefined;
-  const markerIndex = markerBin ? bins.indexOf(markerBin) : -1;
+  // a marker is drawn through the middle of the bar its value falls in
+  const binOf = (value: number) => bins.reduce((found, b) => (b.start <= value ? b : found), bins[0]);
 
   return (
     <ChartFrame label={label} height={height}>
       <ResponsiveContainer>
-        <BarChart accessibilityLayer={false} data={bins} margin={{ top: 24, right: 8, bottom: 0, left: 0 }} barCategoryGap={1}>
-          <CartesianGrid vertical={false} stroke={CHART.grid} />
+        <BarChart accessibilityLayer={false} data={bins} margin={{ top: 26, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
           <XAxis {...CHART.axis} dataKey="start" ticks={ticks} tickFormatter={formatTick} interval="equidistantPreserveStart" minTickGap={18} tickMargin={8} />
-          <YAxis {...CHART.axis} width={axisWidth(scale.ticks.map(formatCount))} domain={[0, scale.max]} ticks={scale.ticks} tickFormatter={formatCount} />
           <Tooltip
             cursor={CHART.cursorBand}
             isAnimationActive={false}
@@ -49,15 +45,21 @@ export default function Histogram({ bins, label, countName, formatCount, formatT
             }}
           />
           <Bar dataKey="count" fill={CHART.fill} radius={[2, 2, 0, 0]} isAnimationActive={false} />
-          {marker && markerBin && (
-            <ReferenceLine
-              x={markerBin.start}
-              stroke={CHART.ink}
-              strokeWidth={1.5}
-              // the words sit on the side with more room
-              label={{ value: marker.text, position: markerIndex > bins.length / 2 ? 'insideTopRight' : 'insideTopLeft', dy: -22, ...CHART.label }}
-            />
-          )}
+          {bins.length > 0 &&
+            markers.map((marker, i) => {
+              // two words side by side: the first one ends at its line, the second one starts there
+              const before = i === 0 && markers.length > 1;
+              return (
+                <ReferenceLine
+                  key={marker.text}
+                  x={binOf(marker.value).start}
+                  stroke={CHART.ink}
+                  strokeWidth={1.5}
+                  strokeDasharray={i > 0 ? '3 4' : undefined}
+                  label={{ value: marker.text, position: before ? 'insideTopRight' : 'insideTopLeft', dy: -24, ...CHART.label }}
+                />
+              );
+            })}
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

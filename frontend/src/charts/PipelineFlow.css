@@ -1,0 +1,12 @@
+.flow {
+  margin-top: clamp(1.25rem, 3cqi, 2.5rem);
+  height: clamp(10rem, 26vw, 19rem);
+}
+.flow svg {
+  display: block;
+  overflow: visible;
+}
+.flow text {
+  fill: var(--ink-2);
+  font: 400 var(--type-support) var(--font-sans);
+}

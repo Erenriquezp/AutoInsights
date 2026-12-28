@@ -1,0 +1,98 @@
+.vehicle-picker {
+  width: min(40rem, calc(100vw - 2rem));
+  height: min(38rem, calc(100dvh - 4rem));
+  max-height: none;
+  margin: 8vh auto auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--edge), 0 32px 80px #000;
+  overflow: hidden;
+}
+.vehicle-picker[open] {
+  display: flex;
+  flex-direction: column;
+}
+.vehicle-picker::backdrop {
+  background: rgb(5 8 11 / 0.7);
+}
+.vehicle-search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--edge);
+}
+.vehicle-search:focus-within {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.vehicle-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  /* the amber line under the whole row is its focus mark */
+  outline: 0;
+  background: none;
+}
+.vehicle-search input::placeholder {
+  color: var(--ink-3);
+}
+.vehicle-search-close {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.vehicle-search-close:hover {
+  color: var(--ink);
+}
+.vehicle-found {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 1.5rem 1.25rem;
+}
+.vehicle-found h3 {
+  margin: 1rem 0 0.25rem;
+  color: var(--ink-3);
+  font-size: var(--type-support);
+  font-weight: 500;
+}
+.vehicle-found ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+  list-style: none;
+}
+.vehicle-found li button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+.vehicle-found li button:hover {
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 5px;
+}
+.vehicle-found li button[aria-current] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.vehicle-found > p {
+  padding: 1rem 0;
+  color: var(--ink-2);
+}

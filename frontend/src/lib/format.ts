@@ -32,6 +32,8 @@ export function formatters(lang: Lang): Formatters {
     maximumFractionDigits: 0,
     currencyDisplay: 'narrowSymbol',
   });
+  // Spanish sets the sign apart, with a space that never breaks the line
+  const sign = lang === 'es' ? '\u00a0%' : '%';
   const percentWith = (digits: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
@@ -39,9 +41,9 @@ export function formatters(lang: Lang): Formatters {
     number: (value) => integer.format(value),
     money: (value) => usd.format(value),
     compactMoney: (value) => compact.format(value),
-    percent: (value, digits = 1) => `${percentWith(digits).format(value)} %`,
+    percent: (value, digits = 1) => `${percentWith(digits).format(value)}${sign}`,
     signedPercent: (value) => {
-      const text = `${percentWith(1).format(Math.abs(value))} %`;
+      const text = `${percentWith(1).format(Math.abs(value))}${sign}`;
       return value < 0 ? `−${text}` : value > 0 ? `+${text}` : text;
     },
   };

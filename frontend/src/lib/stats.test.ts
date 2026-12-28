@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { binnedMedians, classOf, histogramMedian, median, niceScale, quantileBreaks, retention } from './stats';
+import { binnedMedians, histogramMedian, LISTING_CUTS, median, niceScale, PRICE_CUTS, retention, stepOf, stepRanges } from './stats';
 
 describe('niceScale', () => {
   it('ends just above the data on a round step', () => {
@@ -97,17 +97,27 @@ describe('retention', () => {
   });
 });
 
-describe('quantile classes', () => {
-  const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-  it('splits values into equal-count classes', () => {
-    const breaks = quantileBreaks(values, 5);
-    expect(breaks).toEqual([1, 3, 5, 7, 9]);
-    expect(values.map((v) => classOf(v, breaks))).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+describe('map steps', () => {
+  it('tells California (40,345) from Washington (11,309)', () => {
+    expect(stepOf(40_345, LISTING_CUTS)).toBe(5);
+    expect(stepOf(11_309, LISTING_CUTS)).toBe(4);
+    expect(stepOf(300, LISTING_CUTS)).toBe(0);
   });
 
-  it('puts a single value in the lowest class', () => {
-    expect(classOf(7, quantileBreaks([7], 5))).toBe(0);
-    expect(quantileBreaks([], 5)).toEqual([]);
+  it('puts a value on a cut in the step that starts there', () => {
+    expect(stepOf(1_000, LISTING_CUTS)).toBe(1);
+    expect(stepOf(999, LISTING_CUTS)).toBe(0);
+  });
+
+  it('classifies the rounded value, the one people read', () => {
+    expect(stepOf(17_999.6, PRICE_CUTS)).toBe(stepOf(18_000, PRICE_CUTS));
+  });
+
+  it('describes ranges that touch but never overlap', () => {
+    const ranges = stepRanges(LISTING_CUTS);
+    expect(ranges).toHaveLength(6);
+    expect(ranges[0]).toEqual({ from: null, to: 999 });
+    expect(ranges[5]).toEqual({ from: 20_000, to: null });
+    for (let i = 1; i < ranges.length; i++) expect(ranges[i].from).toBe((ranges[i - 1].to as number) + 1);
   });
 });

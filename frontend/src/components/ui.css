@@ -1,72 +1,128 @@
-/* Shared pieces that are not glass components: the two-column page grid, the table's base,
-   ranked bars and the loading / error / empty states. Cards, buttons, figures and chart
-   furniture are in cockpit.css. */
+/* The small pieces the pages share: buttons, the toggle, the table, ranked bars, chart furniture
+   and the loading and error states. The two sheets of glass are in glass.css. */
 
-/* ---------------------------------------------------------------- page grid
-   A wide card and a narrow one, side by side when the page (not the window) has room. */
+/* ---------------------------------------------------------------- button */
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--edge-control);
+  border-radius: var(--radius-ctl);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro),
+    border-color var(--dur-micro);
 }
-@container page (min-width: 56rem) {
-  .grid {
-    /* the narrow one never drops below the width a three-column table needs */
-    grid-template-columns: minmax(0, 2fr) minmax(25rem, 1fr);
-  }
+.button:hover {
+  border-color: var(--ink-2);
+  background: rgb(255 255 255 / 0.1);
 }
-/* a card that takes the whole row */
-.grid > .span-all {
-  grid-column: 1 / -1;
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-@media (max-width: 860px) {
-  .grid {
-    gap: var(--space-4);
-  }
+.button-primary:hover {
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
 }
 
-/* ---------------------------------------------------------------- table base */
+/* ---------------------------------------------------------------- toggle */
 
+.toggle {
+  display: inline-flex;
+  gap: 1.25rem;
+}
+.toggle button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.toggle button:hover {
+  color: var(--ink);
+}
+.toggle button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- table
+   A box that scrolls by itself, with its head always in view. */
+
+.table-region {
+  max-height: 28rem;
+  overflow: auto;
+}
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  font-size: var(--type-support);
+  font-variant-numeric: tabular-nums;
+}
+.data-table :is(th, td) {
+  padding: 0.5rem 1rem;
+  text-align: left;
+}
+.data-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.data-table :is(th, td).num {
+  text-align: right;
 }
 .data-table th {
-  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-ring);
+  box-shadow: inset 0 -1px 0 var(--edge-control);
+  color: var(--ink-2);
+  font-weight: 600;
   white-space: nowrap;
+}
+.data-table td {
+  border-bottom: 1px solid var(--edge);
+  color: var(--ink);
+}
+.data-table tr:last-child td {
+  border-bottom: 0;
 }
 
 /* ---------------------------------------------------------------- ranked bars */
 
 .bar-list {
-  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  /* in a taller card the rows spread out instead of leaving a gap underneath */
-  flex: 1 1 auto;
-  justify-content: space-between;
+  display: grid;
+  /* names as wide as the longest one, up to a share of the panel; then they wrap */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  list-style: none;
 }
 .bar-list li {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) minmax(3.5rem, auto);
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
 }
-.bar-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink);
+/* the start of a second group: the lowest ones after the highest ones */
+.bar-list .is-apart {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--edge);
 }
 .bar-track {
-  height: 0.625rem;
-  border-radius: 0 4px 4px 0;
-  background: var(--data-track);
+  height: 0.5rem;
 }
 .bar-fill {
   display: block;
@@ -80,23 +136,111 @@
   font-variant-numeric: tabular-nums;
 }
 /* emphasis is a brighter step of the data hue, not another color */
-.bar-list .is-highlight .bar-fill {
+.is-highlight .bar-fill {
   background: var(--data);
 }
-.bar-list .is-highlight .bar-value {
+.is-highlight .bar-value {
   color: var(--ink);
   font-weight: 600;
 }
 
-/* ---------------------------------------------------------------- states */
+/* ---------------------------------------------------------------- chart tooltip
+   Small and short-lived, so it can afford a real blur over the marks behind it. */
+
+.chart-tooltip {
+  min-width: 9.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-tile);
+  background: var(--glass-tooltip);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 16px 40px -12px rgb(0 0 0 / 0.75);
+}
+.chart-tooltip-title,
+.chart-tooltip dt {
+  color: var(--ink-2);
+  font-size: var(--type-support);
+}
+.chart-tooltip dl {
+  margin: 0.25rem 0 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.chart-tooltip dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.chart-tooltip dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- chart frame
+   A chart fills its panel: the box is at least its nominal height and grows with the row. */
+
+.chart-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.chart-box {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+}
+.chart-stack {
+  position: absolute;
+  inset: 0;
+}
+/* a label at the very edge may use the panel's padding instead of being cut */
+.chart-box .recharts-surface {
+  overflow: visible;
+}
+/* focus rings belong to controls, not to the drawing */
+.chart-box :is(.recharts-surface, .recharts-wrapper):focus {
+  outline: none;
+}
+
+.chart-legend {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--type-support);
+}
+.chart-legend li,
+.chart-tooltip dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* a line key: a short stroke of the series' color, dashed like its line */
+.chart-key {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  border-top: 3px solid currentColor;
+  border-radius: 2px;
+}
+.chart-key.is-dashed {
+  border-top-style: dashed;
+}
+
+/* ---------------------------------------------------------------- loading and error */
 
 .state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: 0.75rem;
   color: var(--ink-2);
   text-align: center;
 }
@@ -107,7 +251,6 @@
    The words are there for screen readers only. */
 .state-loading {
   flex: 1 1 auto;
-  padding: 0;
   border-radius: var(--radius-tile);
   background: linear-gradient(100deg, rgb(255 255 255 / 0.035) 30%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.035) 70%) 0 0 / 300% 100%;
   animation: loading-sweep 1.6s ease-in-out infinite;
@@ -125,18 +268,4 @@
     animation: none;
     background: rgb(255 255 255 / 0.05);
   }
-}
-/* nothing to show yet: an invitation, drawn as an empty (dashed) card */
-.state-empty {
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  border: 1px dashed var(--edge-control);
-  border-radius: var(--radius-card);
-  background: var(--glass-card);
-  text-align: left;
-}
-.state-empty h2 {
-  color: var(--ink);
-  font-size: var(--text-lg);
 }

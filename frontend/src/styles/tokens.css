@@ -1,6 +1,6 @@
-/* Design tokens: "night cockpit". Smoked glass over blurred street light.
+/* Design tokens: glass over warm and cool light at night.
    Two jobs, two hues: amber is ACTION and SELECTION (the main button, the current page, the
-   chosen data point); cyan is DATA. */
+   chosen year or state); cyan is DATA. */
 
 @font-face {
   font-family: "Clash Display";
@@ -30,10 +30,10 @@
   /* amber: action and selection only */
   --accent: #ef9f27;
   --accent-soft: #fac775;
-  --accent-ink: #0e1116;
+  --accent-ink: #14100a;
 
   /* something went wrong */
-  --danger: #f87171;
+  --danger: #ff9a8f;
 
   /* type */
   --font-display: "Clash Display", "General Sans", ui-sans-serif, system-ui, sans-serif;
@@ -41,8 +41,10 @@
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
   /* layout */
-  --sidebar-expanded: 15.5rem;
-  --sidebar-collapsed: 4.5rem;
+  --menu-open: 16.75rem;
+  --menu-slim: 5.25rem;
+  /* the gap between the menu, the page and the window */
+  --gutter: 1.25rem;
   /* wide enough to use a 2K screen; centered beyond that */
   --content-max: 120rem;
 
@@ -51,86 +53,62 @@
   --dur-micro: 175ms;
 
   /* ground and ambient light (see ambient.css) */
-  --surface-0: #0a0e13;
-  --glow-amber: 239 159 39;
-  --glow-cyan: 76 194 214;
-  --glow-blue: 84 120 214;
+  --surface-0: #0a0d12;
+  --glow-warm: 240 116 40;
+  --glow-cyan: 54 160 182;
+  --glow-blue: 84 104 168;
 
-  /* glass. Level 1 (chrome: menu, sticky header, tooltips) blurs what passes behind it.
-     Level 2 (data cards) is a tint with NO backdrop-filter: the ambient layer is already soft,
-     so it looks the same and costs nothing while scrolling. */
-  --glass-chrome: rgb(15 20 27 / 0.66);
-  --glass-chrome-blur: 18px;
-  --glass-card: rgb(22 28 36 / 0.72);
-  --glass-raised: rgb(255 255 255 / 0.05);
-  --glass-tooltip: rgb(12 16 22 / 0.82);
-  /* what a card resolves to over the darkest ground: for sticky table heads, which must hide rows */
-  --surface-card-solid: #171d25;
+  /* glass: a tint with light on its top edge and NO backdrop-filter. The light behind it is
+     already soft, so it looks the same and costs nothing while scrolling. Only tooltips blur. */
+  --glass:
+    linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015) 14rem),
+    rgb(19 23 30 / 0.56);
+  --shadow-glass:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 32px 64px -32px #000;
+  --glass-tooltip: rgb(20 26 34 / 0.88);
+  /* solid stand-ins for the glass: the ring around marks, sticky table heads, floating sheets */
+  --surface-ring: #1d2128;
+  --surface-card-solid: #1a2129;
+  --surface-raised: #1b222b;
 
-  /* edges: a hairline all round, a brighter one where light hits the top */
-  --edge: rgb(255 255 255 / 0.09);
-  --edge-top: rgb(255 255 255 / 0.2);
+  /* edges: a hairline all round */
+  --edge: rgb(255 255 255 / 0.11);
   /* the only boundary of a form control or toggle: >= 3:1 on a card */
   --edge-control: #8791a0;
 
-  /* depth */
-  --shadow-card: inset 0 1px 0 var(--edge-top), 0 1px 2px rgb(0 0 0 / 0.3), 0 28px 56px -28px rgb(0 0 0 / 0.7);
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 20px -12px rgb(0 0 0 / 0.6);
-  --shadow-float: inset 0 1px 0 var(--edge-top), 0 16px 40px -12px rgb(0 0 0 / 0.75);
-
-  /* ink (AA on a card over the brightest part of the ambient layer) */
+  /* ink (AA on glass over the brightest part of the light) */
   --ink: #f1efe9;
   --ink-2: #b6bcc5;
-  --ink-3: #a3aab4;
+  --ink-3: #abb2bb;
 
   /* data: one hue. Emphasis is lightness, never a second hue. */
   --data: #5fd0e3;
   --data-rest: #3f9db1;
-  --data-track: rgb(95 208 227 / 0.14);
+  --data-quiet: #2b535d;
   --data-grid: rgb(255 255 255 / 0.07);
   /* two things compared: a validated pair (color-blind safe, >= 3:1 on a card). The second is
      also dashed wherever it is a line, so the pair never depends on hue alone. */
   --series-a: #33a0b5;
   --series-b: #977aea;
-  /* magnitude, five classes: on a dark ground more is brighter. Labels flip ink at step 3. */
-  --seq-1: #255a67;
-  --seq-2: #2d7180;
-  --seq-3: #3fa3b5;
-  --seq-4: #62cfe1;
-  --seq-5: #b9f1f8;
-  /* an ordered scale of six, best first */
-  --ord-1: #d6f7fb;
-  --ord-2: #9fe6f1;
-  --ord-3: #62cfe1;
-  --ord-4: #44aec1;
-  --ord-5: #378d9e;
-  --ord-6: #2c6c7a;
-  /* ink on those fills */
-  --on-data-dark: #0a0e13;
-  --on-data-light: #f1efe9;
-  /* no data: neutral and hatched, never a step of the data hue */
-  --data-missing: rgb(255 255 255 / 0.2);
+  /* six steps of one hue, for magnitude and for ordered classes: on a dark ground more is
+     brighter. The darkest is still 3:1 over the brightest part of the light. */
+  --step-1: #307a8b;
+  --step-2: #3a8fa2;
+  --step-3: #4aa9bd;
+  --step-4: #6cc6d7;
+  --step-5: #9fe3ee;
+  --step-6: #dcf9fc;
 
   /* shape */
-  --radius-card: 1.125rem;
+  --radius-hero: 2rem;
+  --radius-card: 1.5rem;
   --radius-tile: 0.75rem;
   --radius-ctl: 0.5rem;
   --radius-pill: 999px;
 
-  /* space: 4 px steps */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-
-  /* type scale. Nothing smaller than --text-xs. */
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-md: 0.9375rem;
-  --text-lg: 1.0625rem;
-  --text-figure: clamp(1.5rem, 1.3rem + 0.5vw, 1.875rem);
-  --text-figure-lead: clamp(2.125rem, 1.7rem + 1.1vw, 2.875rem);
+  /* type: four sizes, no more */
+  --type-headline: clamp(2rem, 1.1rem + 2.9vw, 3.5rem);
+  --type-section: 1.75rem;
+  --type-body: 1rem;
+  --type-support: 0.875rem;
 }
