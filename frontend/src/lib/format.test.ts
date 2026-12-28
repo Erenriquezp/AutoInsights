@@ -24,10 +24,10 @@ describe('numbers', () => {
 
   it('signs percentages with a true minus sign', () => {
     const f = formatters('en');
-    expect(f.signedPercent(-47.8)).toBe('−47.8 %');
-    expect(f.signedPercent(3.25)).toBe('+3.3 %');
-    expect(f.signedPercent(0)).toBe('0.0 %');
-    expect(formatters('es').percent(38.03)).toBe('38,0 %');
+    expect(f.signedPercent(-47.8)).toBe('−47.8%');
+    expect(f.signedPercent(3.25)).toBe('+3.3%');
+    expect(f.signedPercent(0)).toBe('0.0%');
+    expect(formatters('es').percent(38.03)).toBe('38,0\u00a0%');
   });
 });
 

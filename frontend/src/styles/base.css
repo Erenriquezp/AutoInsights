@@ -9,16 +9,16 @@ html {
   /* The reader's own size (16px by default) at every window width. Scaling type up with the
      window made text look inflated on wide screens next to chart labels that stay put. */
   font-size: 100%;
-  /* anchors and focused elements stop below the sticky header */
-  scroll-padding-top: 6rem;
+  scroll-padding-block: 1.25rem;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   font-family: var(--font-sans);
-  font-size: 0.9375rem;
+  font-size: var(--type-body);
   line-height: 1.55;
+  overflow-x: clip;
   color: var(--ink);
   /* ground color and light: styles/ambient.css */
   background-color: var(--surface-0);
@@ -34,14 +34,18 @@ h3 {
 
 h1 {
   font-family: var(--font-display);
-  font-weight: 560;
-  font-size: 1.5rem;
-  letter-spacing: 0;
+  font-weight: 500;
+  font-size: var(--type-headline);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
 h2 {
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--type-section);
+  font-weight: 500;
+  text-wrap: balance;
 }
 
 p {

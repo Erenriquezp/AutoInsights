@@ -45,17 +45,13 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  /* in a taller card the rows spread out instead of leaving a gap underneath */
-  flex: 1 1 auto;
-  justify-content: space-between;
+  gap: 0.5rem;
 }
 .bar-list li {
   display: grid;
-  grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) minmax(3.5rem, auto);
+  grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr) minmax(3.75rem, auto);
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--text-sm);
 }
 .bar-label {
   overflow: hidden;
@@ -64,9 +60,7 @@
   color: var(--ink);
 }
 .bar-track {
-  height: 0.625rem;
-  border-radius: 0 4px 4px 0;
-  background: var(--data-track);
+  height: 0.5rem;
 }
 .bar-fill {
   display: block;
@@ -133,7 +127,7 @@
   padding: var(--space-6);
   border: 1px dashed var(--edge-control);
   border-radius: var(--radius-card);
-  background: var(--glass-card);
+  background: var(--glass-raised);
   text-align: left;
 }
 .state-empty h2 {

@@ -55,3 +55,16 @@ export function moveYear(years: number[], current: YearPair, which: 'from' | 'to
 export function defaultYears(years: number[], change: Pick<FiveYearChange, 'from_year' | 'to_year'> | null): YearPair | null {
   return fitYears(years, change?.from_year ?? NaN, change?.to_year ?? NaN);
 }
+
+/** The pair a link asks for ("?from=2016&to=2021"), completed and repaired where it has to be. */
+export function yearsFromUrl(
+  years: number[],
+  change: Pick<FiveYearChange, 'from_year' | 'to_year'> | null,
+  from: string | null,
+  to: string | null,
+): YearPair | null {
+  const start = defaultYears(years, change);
+  if (!start) return null;
+  const read = (text: string | null, otherwise: number) => (text && /^\d+$/.test(text) ? Number(text) : otherwise);
+  return fitYears(years, read(from, start[0]), read(to, start[1]));
+}

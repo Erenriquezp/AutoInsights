@@ -1,12 +1,11 @@
 // Stroke icons drawn for this app (24px grid, currentColor). Decorative: always aria-hidden.
 
 const PATHS = {
+  // the price curve
   overview: (
     <>
-      <rect x="3" y="3" width="7" height="9" rx="1.5" />
-      <rect x="14" y="3" width="7" height="5" rx="1.5" />
-      <rect x="14" y="12" width="7" height="9" rx="1.5" />
-      <rect x="3" y="16" width="7" height="5" rx="1.5" />
+      <path d="M3 18c6 0 9-3 11-7s4-6 7-6" />
+      <path d="M3 21h18" />
     </>
   ),
   vehicle: (
@@ -17,13 +16,11 @@ const PATHS = {
       <path d="M9.5 16.5h5" />
     </>
   ),
+  // a folded map
   geography: (
     <>
-      <rect x="3" y="3" width="5" height="5" rx="1" />
-      <rect x="9.5" y="3" width="5" height="5" rx="1" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
-      <rect x="16" y="9.5" width="5" height="5" rx="1" />
-      <rect x="9.5" y="16" width="5" height="5" rx="1" />
+      <path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7z" />
+      <path d="M9 4v13M15 7v13" />
     </>
   ),
   ask: (
@@ -51,7 +48,6 @@ const PATHS = {
       <path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" />
     </>
   ),
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   copy: (

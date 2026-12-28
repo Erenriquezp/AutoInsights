@@ -1,0 +1,108 @@
+.curve {
+  margin-block: clamp(0.75rem, 2cqi, 1.5rem) 0;
+}
+.curve-plot {
+  position: relative;
+  height: clamp(20rem, 50vh, 30rem);
+  /* a finger can still scroll the page up and down from here */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.curve-plot[data-active='true'] {
+  cursor: ew-resize;
+}
+.curve-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.curve text {
+  fill: var(--ink-3);
+  font: 400 var(--type-support) var(--font-sans);
+}
+/* a price on the curve: a ring of ground keeps it legible where it crosses a line */
+.curve .curve-value {
+  fill: var(--ink);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface-ring);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.curve .curve-difference {
+  fill: var(--ink-2);
+}
+.curve .curve-name {
+  fill: var(--ink);
+}
+
+/* the handles: 44 px to touch, 18 px to see */
+.curve-knob {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: ew-resize;
+}
+.curve-knob::before {
+  content: '';
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--surface-ring);
+  transition: scale var(--dur-micro);
+}
+.curve-knob:hover::before,
+.curve-knob[data-held='true']::before {
+  scale: 1.25;
+}
+.curve-knob:focus-visible {
+  outline-offset: -6px;
+}
+
+.curve-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* the one movement on page load: the line is drawn, then the comparison appears */
+.curve-trace {
+  animation: curve-draw 1s var(--ease);
+}
+.curve-late {
+  animation: curve-show 0.5s 0.55s both;
+}
+@keyframes curve-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes curve-show {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curve-trace,
+  .curve-late {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .curve-plot {
+    height: 19rem;
+  }
+}

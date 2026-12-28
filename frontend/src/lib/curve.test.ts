@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonYears, defaultYears, fitYears, gapKind, moveYear, priceGap, type YearPoint } from './curve';
+import { commonYears, defaultYears, fitYears, gapKind, moveYear, priceGap, yearsFromUrl, type YearPoint } from './curve';
 
 const series = (...points: [year: number, count: number][]): YearPoint[] =>
   points.map(([year, count]) => ({ year, price: 10_000, count }));
@@ -107,5 +107,28 @@ describe('defaultYears', () => {
 
   it('is null with fewer than two years', () => {
     expect(defaultYears([2016], null)).toBeNull();
+  });
+});
+
+describe('yearsFromUrl', () => {
+  const years = [2010, 2012, 2016, 2021];
+  const start = { from_year: 2016, to_year: 2021 };
+
+  it('reads the years of a shared link', () => {
+    expect(yearsFromUrl(years, start, '2010', '2012')).toEqual([2010, 2012]);
+  });
+
+  it('opens with the default when the link has none, or nonsense', () => {
+    expect(yearsFromUrl(years, start, null, null)).toEqual([2016, 2021]);
+    expect(yearsFromUrl(years, start, 'abc', '')).toEqual([2016, 2021]);
+    expect(yearsFromUrl(years, start, '-1', '20.5')).toEqual([2016, 2021]);
+  });
+
+  it('repairs years that do not exist or come swapped', () => {
+    expect(yearsFromUrl(years, start, '2050', '1900')).toEqual([2010, 2021]);
+  });
+
+  it('is null when there is nothing to compare', () => {
+    expect(yearsFromUrl([2016], start, '2010', '2012')).toBeNull();
   });
 });
