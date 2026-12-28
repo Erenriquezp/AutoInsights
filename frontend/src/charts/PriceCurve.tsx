@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ChartTooltip } from '../components/ui';
 import { useI18n } from '../i18n/context';
-import { moveYear, type YearPair, type YearPoint } from '../lib/curve';
+import { moveYear, nameHeights, type YearPair, type YearPoint } from '../lib/curve';
 import { niceScale } from '../lib/stats';
 import { useSize } from '../lib/useSize';
 import './PriceCurve.css';
@@ -177,13 +177,9 @@ export default function PriceCurve({ label, series, selectable, years, onMove, o
       const end = s.points[s.points.length - 1];
       return { name: s.short, x: x(end.year), y: y(end.price) };
     });
-  // names of lines that finish close together are moved apart
-  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 20) {
-    const upper = ends[0].y <= ends[1].y ? 0 : 1;
-    const middle = (ends[0].y + ends[1].y) / 2;
-    ends[upper].y = middle - 10;
-    ends[1 - upper].y = middle + 10;
-  }
+  // the lower of the two prices is printed to the right of its year, where the names may be
+  const lowerPrices = two && years ? years.map((year) => ({ x: x(year), y: y(Math.min(...series.map((s) => priceAt(s, year)))) + 20 })) : [];
+  const names = nameHeights(ends, lowerPrices);
 
   return (
     <div className="curve">
@@ -239,8 +235,8 @@ export default function PriceCurve({ label, series, selectable, years, onMove, o
             {two && years && years.map((year) => <TwoPrices key={year} frame={frame} series={series} year={year} />)}
             {two &&
               !phone &&
-              ends.map((end) => (
-                <text key={end.name} className="curve-name" x={end.x + 14} y={end.y + 5}>
+              ends.map((end, i) => (
+                <text key={end.name} className="curve-name" x={end.x + 14} y={names[i] + 5}>
                   {end.name}
                 </text>
               ))}

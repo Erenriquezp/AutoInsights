@@ -1,5 +1,6 @@
 import { squareAround } from '../lib/shape';
 import { STATES } from './usStates';
+import './StateShape.css';
 
 const shapes = new Map(STATES.map((s) => [s.code, { d: s.d, box: squareAround(s.d) }]));
 

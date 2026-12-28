@@ -68,3 +68,31 @@ export function yearsFromUrl(
   const read = (text: string | null, otherwise: number) => (text && /^\d+$/.test(text) ? Number(text) : otherwise);
   return fitYears(years, read(from, start[0]), read(to, start[1]));
 }
+
+/** Room a printed name or price takes: its height, and how wide a price is. */
+const LABEL_HEIGHT = 20;
+const PRICE_WIDTH = 64;
+
+/**
+ * How high to print the name of each line, next to where the line ends: apart from each other, and
+ * above any price printed in the same place. Everything is given by its middle, in pixels.
+ */
+export function nameHeights(ends: { x: number; y: number }[], prices: { x: number; y: number }[]): number[] {
+  const heights = ends.map((end) => end.y);
+  if (heights.length === 2 && Math.abs(heights[0] - heights[1]) < LABEL_HEIGHT) {
+    const upper = heights[0] <= heights[1] ? 0 : 1;
+    const middle = (heights[0] + heights[1]) / 2;
+    heights[upper] = middle - LABEL_HEIGHT / 2;
+    heights[1 - upper] = middle + LABEL_HEIGHT / 2;
+  }
+  // from the lowest name up, each one clears what is already printed below it
+  const printed = [...prices];
+  for (const i of heights.map((_, at) => at).sort((a, b) => heights[b] - heights[a])) {
+    for (const other of printed.sort((a, b) => b.y - a.y)) {
+      const beside = Math.abs(ends[i].x - other.x) < PRICE_WIDTH;
+      if (beside && Math.abs(heights[i] - other.y) < LABEL_HEIGHT) heights[i] = other.y - LABEL_HEIGHT;
+    }
+    printed.push({ x: ends[i].x, y: heights[i] });
+  }
+  return heights;
+}
