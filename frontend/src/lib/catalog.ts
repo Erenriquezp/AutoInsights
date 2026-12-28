@@ -93,5 +93,9 @@ export function useCatalog(wanted: boolean): Catalog & { retry: () => void } {
       active = false;
     };
   }, [wanted, attempt]);
-  return { ...catalog, retry: () => setAttempt((n) => n + 1) };
+  function retry() {
+    setCatalog({ status: 'loading', brands: [], failed: [] });
+    setAttempt((n) => n + 1);
+  }
+  return { ...catalog, retry };
 }

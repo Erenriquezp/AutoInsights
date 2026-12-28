@@ -141,15 +141,9 @@
 .table-details .table-region {
   max-height: 18rem;
   margin-bottom: 0.75rem;
-  border: 0;
-  border-radius: 0;
-  background: none;
 }
 .table-details .data-table {
   max-width: 34rem;
-}
-.table-details .data-table :is(th, td):first-child {
-  padding-left: 0;
 }
 
 @media (max-width: 640px) {
@@ -157,7 +151,6 @@
     border-radius: var(--radius-card);
   }
 }
-
 
 /* the hero while its data is on its way, or when it did not come: the same height */
 .hero-pending {

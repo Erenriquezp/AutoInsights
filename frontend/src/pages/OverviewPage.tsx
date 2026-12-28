@@ -3,7 +3,7 @@ import PriceCurve from '../charts/PriceCurve';
 import StackedShare, { type SharePart } from '../charts/StackedShare';
 import { Headline, Hero, PickSelect } from '../components/Hero';
 import { Panel, PendingPanel, TableDetails } from '../components/Panel';
-import { BarList, EmptyState, ErrorState, Loading } from '../components/ui';
+import { BarList, ErrorState, Loading } from '../components/ui';
 import { useI18n } from '../i18n/context';
 import { api } from '../lib/api';
 import { commonYears, gapKind, moveYear, priceGap, type YearPoint } from '../lib/curve';
@@ -43,9 +43,11 @@ export default function OverviewPage() {
 
   if (stats.status === 'ready' && stats.data.total_vehicles === 0) {
     return (
-      <EmptyState title={t.states.empty}>
-        <p>{t.states.noGold}</p>
-      </EmptyState>
+      <Hero>
+        <Headline template={t.states.empty} slots={{}}>
+          {t.states.noGold}
+        </Headline>
+      </Hero>
     );
   }
   if (down || trend.status !== 'ready') {

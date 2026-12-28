@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { binnedMedians, classOf, histogramMedian, LISTING_CUTS, median, niceScale, PRICE_CUTS, quantileBreaks, retention, stepOf, stepRanges } from './stats';
+import { binnedMedians, histogramMedian, LISTING_CUTS, median, niceScale, PRICE_CUTS, retention, stepOf, stepRanges } from './stats';
 
 describe('niceScale', () => {
   it('ends just above the data on a round step', () => {
@@ -94,21 +94,6 @@ describe('retention', () => {
 
   it('returns nothing when no model year has enough listings', () => {
     expect(retention(history, 1000)).toEqual([]);
-  });
-});
-
-describe('quantile classes', () => {
-  const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-  it('splits values into equal-count classes', () => {
-    const breaks = quantileBreaks(values, 5);
-    expect(breaks).toEqual([1, 3, 5, 7, 9]);
-    expect(values.map((v) => classOf(v, breaks))).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
-  });
-
-  it('puts a single value in the lowest class', () => {
-    expect(classOf(7, quantileBreaks([7], 5))).toBe(0);
-    expect(quantileBreaks([], 5)).toEqual([]);
   });
 });
 

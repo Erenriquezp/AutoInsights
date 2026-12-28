@@ -65,23 +65,16 @@
     rgb(19 23 30 / 0.56);
   --shadow-glass:
     inset 0 0 0 1px rgb(255 255 255 / 0.09), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 32px 64px -32px #000;
-  --glass-raised: rgb(255 255 255 / 0.05);
   --glass-tooltip: rgb(20 26 34 / 0.88);
-  --glass-blur: 14px;
   /* solid stand-ins for the glass: the ring around marks, sticky table heads, floating sheets */
   --surface-ring: #1d2128;
   --surface-card-solid: #1a2129;
   --surface-raised: #1b222b;
 
-  /* edges: a hairline all round, a brighter one where light hits the top */
+  /* edges: a hairline all round */
   --edge: rgb(255 255 255 / 0.11);
-  --edge-top: rgb(255 255 255 / 0.2);
   /* the only boundary of a form control or toggle: >= 3:1 on a card */
   --edge-control: #8791a0;
-
-  /* depth */
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 8px 20px -12px rgb(0 0 0 / 0.6);
-  --shadow-float: inset 0 1px 0 var(--edge-top), 0 16px 40px -12px rgb(0 0 0 / 0.75);
 
   /* ink (AA on glass over the brightest part of the light) */
   --ink: #f1efe9;
@@ -92,31 +85,19 @@
   --data: #5fd0e3;
   --data-rest: #3f9db1;
   --data-quiet: #2b535d;
-  --data-track: rgb(95 208 227 / 0.14);
   --data-grid: rgb(255 255 255 / 0.07);
   /* two things compared: a validated pair (color-blind safe, >= 3:1 on a card). The second is
      also dashed wherever it is a line, so the pair never depends on hue alone. */
   --series-a: #33a0b5;
   --series-b: #977aea;
-  /* magnitude, six fixed steps: on a dark ground more is brighter */
-  --step-1: #23505c;
-  --step-2: #2d6b79;
-  --step-3: #38899b;
-  --step-4: #4fb0c3;
-  --step-5: #86dcea;
-  --step-6: #d6f7fb;
-  /* an ordered scale of six, best first */
-  --ord-1: #d6f7fb;
-  --ord-2: #9fe6f1;
-  --ord-3: #62cfe1;
-  --ord-4: #44aec1;
-  --ord-5: #378d9e;
-  --ord-6: #2c6c7a;
-  /* ink on those fills */
-  --on-data-dark: #0a0e13;
-  --on-data-light: #f1efe9;
-  /* no data: neutral and hatched, never a step of the data hue */
-  --data-missing: rgb(255 255 255 / 0.2);
+  /* six steps of one hue, for magnitude and for ordered classes: on a dark ground more is
+     brighter. The darkest is still 3:1 over the brightest part of the light. */
+  --step-1: #307a8b;
+  --step-2: #3a8fa2;
+  --step-3: #4aa9bd;
+  --step-4: #6cc6d7;
+  --step-5: #9fe3ee;
+  --step-6: #dcf9fc;
 
   /* shape */
   --radius-hero: 2rem;
@@ -125,25 +106,9 @@
   --radius-ctl: 0.5rem;
   --radius-pill: 999px;
 
-  /* space: 4 px steps */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-
   /* type: four sizes, no more */
   --type-headline: clamp(2rem, 1.1rem + 2.9vw, 3.5rem);
   --type-section: 1.75rem;
   --type-body: 1rem;
   --type-support: 0.875rem;
-
-  --text-xs: 0.875rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.0625rem;
-  --text-figure: clamp(1.5rem, 1.3rem + 0.5vw, 1.875rem);
-  --text-figure-lead: clamp(2.125rem, 1.7rem + 1.1vw, 2.875rem);
 }

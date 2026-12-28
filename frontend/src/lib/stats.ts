@@ -83,21 +83,6 @@ export function retention(history: { year: number; price: number; count: number 
     .filter((p) => p.age <= maxAge);
 }
 
-/** Lower bounds of `count` equal-count classes, lowest first (the first bound is the minimum). */
-export function quantileBreaks(values: number[], count: number): number[] {
-  const sorted = [...values].sort((a, b) => a - b);
-  if (sorted.length === 0) return [];
-  return Array.from({ length: count }, (_, i) => sorted[Math.min(sorted.length - 1, Math.ceil((i / count) * sorted.length))]);
-}
-
-/** Class of a value given the lower bounds from quantileBreaks (0 = lowest). */
-export function classOf(value: number, breaks: number[]): number {
-  let level = 0;
-  // a bound equal to the one before it opens no new class (few or tied values)
-  for (let i = 1; i < breaks.length; i++) if (value >= breaks[i] && breaks[i] > breaks[i - 1]) level = i;
-  return level;
-}
-
 /** Where the map changes color. Round and fixed, so the same color always means the same. */
 export const LISTING_CUTS = [1_000, 2_500, 5_000, 10_000, 20_000];
 export const PRICE_CUTS = [16_000, 18_000, 20_000, 22_000, 24_000];

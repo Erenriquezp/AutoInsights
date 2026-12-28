@@ -18,12 +18,12 @@
 .share-tone {
   background: var(--tone);
 }
-.share-tone[data-tone='1'] { --tone: var(--ord-1); }
-.share-tone[data-tone='2'] { --tone: var(--ord-2); }
-.share-tone[data-tone='3'] { --tone: var(--ord-3); }
-.share-tone[data-tone='4'] { --tone: var(--ord-4); }
-.share-tone[data-tone='5'] { --tone: var(--ord-5); }
-.share-tone[data-tone='6'] { --tone: var(--ord-6); }
+.share-tone[data-tone='1'] { --tone: var(--step-6); }
+.share-tone[data-tone='2'] { --tone: var(--step-5); }
+.share-tone[data-tone='3'] { --tone: var(--step-4); }
+.share-tone[data-tone='4'] { --tone: var(--step-3); }
+.share-tone[data-tone='5'] { --tone: var(--step-2); }
+.share-tone[data-tone='6'] { --tone: var(--step-1); }
 /* no data: neutral and hatched, so it never reads as a step of the scale */
 .share-tone[data-tone='missing'] {
   --tone: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.3) 0 2px, rgb(255 255 255 / 0.07) 2px 6px);
