@@ -97,3 +97,17 @@ export function classOf(value: number, breaks: number[]): number {
   for (let i = 1; i < breaks.length; i++) if (value >= breaks[i] && breaks[i] > breaks[i - 1]) level = i;
   return level;
 }
+
+/** Where the map changes color. Round and fixed, so the same color always means the same. */
+export const LISTING_CUTS = [1_000, 2_500, 5_000, 10_000, 20_000];
+export const PRICE_CUTS = [16_000, 18_000, 20_000, 22_000, 24_000];
+
+/** Step of a value (0 = below the first cut). It uses the rounded value, the one shown. */
+export function stepOf(value: number, cuts: number[]): number {
+  return cuts.filter((cut) => Math.round(value) >= cut).length;
+}
+
+/** What each step covers, both ends included; null = open. */
+export function stepRanges(cuts: number[]): { from: number | null; to: number | null }[] {
+  return [null, ...cuts].map((from, i) => ({ from, to: i < cuts.length ? cuts[i] - 1 : null }));
+}
