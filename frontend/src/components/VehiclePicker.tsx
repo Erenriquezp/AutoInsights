@@ -58,6 +58,7 @@ export function VehiclePicker({ current, exclude, onChoose, onClose }: VehiclePi
       onClick={(event) => event.target === event.currentTarget && close()}
     >
       <form className="vehicle-search" onSubmit={submit}>
+        <Icon name="search" />
         <input
           type="text"
           value={query}

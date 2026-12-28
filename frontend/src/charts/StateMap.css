@@ -61,6 +61,11 @@
   stroke-width: 2;
 }
 
+.state-shape {
+  flex: none;
+  fill: var(--step-3);
+}
+
 .state-tip {
   --x: -50%;
   --y: calc(-100% - 14px);

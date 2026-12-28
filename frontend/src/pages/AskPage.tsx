@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { StateShape } from '../charts/StateShape';
 import { STATE_NAMES } from '../charts/usStates';
 import { Hero } from '../components/Hero';
+import { Icon, type IconName } from '../components/Icon';
 import { Panel } from '../components/Panel';
 import { BarList, Button, DataTable, Loading } from '../components/ui';
 import { useI18n, type I18n } from '../i18n/context';
@@ -13,6 +15,13 @@ import { useApi } from '../lib/useApi';
 import './AskPage.css';
 
 const LinesChart = lazy(() => import('../charts/LinesChart'));
+
+/** How the known examples are answered. Any other question may be answered in any way. */
+const EXAMPLE_ICONS: Record<string, IconName> = {
+  'What is the average price per model year?': 'overview',
+  'What is the median price of a Toyota Camry?': 'number',
+};
+const KIND_ICONS: Record<AskAnswer['chart']['type'], IconName> = { bar: 'bars', line: 'overview', number: 'number', table: 'table' };
 
 /** The API refuses longer questions. */
 const MAX_LENGTH = 300;
@@ -50,6 +59,37 @@ function cellFormatter(column: string, t: Messages, f: Formatters): (value: Cell
   if (isYear(column)) return text((v) => v);
   if (/price/.test(column)) return (value) => (typeof value === 'number' ? f.money(Math.round(value)) : (value ?? '—'));
   return (value) => (typeof value === 'number' ? f.number(Number.isInteger(value) ? value : Math.round(value * 100) / 100) : (value ?? '—'));
+}
+
+const TOPICS = [
+  { key: 'brands', icon: 'ranking' },
+  { key: 'models', icon: 'vehicle' },
+  { key: 'years', icon: 'overview' },
+  { key: 'states', icon: 'geography' },
+  { key: 'condition', icon: 'condition' },
+  { key: 'mileage', icon: 'mileage' },
+] as const;
+
+/** What there is to ask about, while there is no answer to show. */
+function Topics() {
+  const { t } = useI18n();
+  return (
+    <div className="panels">
+      <Panel icon="database" span="full" title={t.ask.topicsTitle} help={t.ask.topicsHelp}>
+        <ul className="topics">
+          {TOPICS.map(({ key, icon }) => (
+            <li key={key}>
+              <Icon name={icon} size={24} />
+              <span>
+                {t.ask.topics[key].name}
+                <small>{t.ask.topics[key].body}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
 }
 
 /** What the answer says, when its rows allow saying it. */
@@ -132,6 +172,7 @@ export default function AskPage() {
           {/* it stays enabled while it asks, so the keyboard does not lose its place */}
           <Button type="submit" variant="primary" aria-disabled={asking}>
             {asking ? t.ask.asking : t.ask.submit}
+            <Icon name="send" size={18} />
           </Button>
         </form>
         {failed && (
@@ -146,6 +187,7 @@ export default function AskPage() {
               return (
                 <li key={example}>
                   <button type="button" aria-pressed={asked === example} onClick={() => void ask(example, label)}>
+                    <Icon name={EXAMPLE_ICONS[example] ?? 'bars'} size={18} />
                     {label}
                   </button>
                 </li>
@@ -154,6 +196,7 @@ export default function AskPage() {
           </ul>
         )}
         <p id="ask-notice" className="ask-notice">
+          <Icon name="about" size={18} />
           {t.ask.notice}
         </p>
       </Hero>
@@ -162,6 +205,7 @@ export default function AskPage() {
       <p className="visually-hidden" role="status">
         {asking ? t.ask.asking : status.kind === 'answer' ? titleOf(status.answer, t, f, fill) : ''}
       </p>
+      {(status.kind === 'idle' || failed) && <Topics />}
       {asking && (
         <div className="panels answer">
           {[0, 1].map((i) => (
@@ -201,7 +245,7 @@ function Answer({ answer }: { answer: AskAnswer }) {
     body = (
       <BarList
         label={title}
-        items={points.map((p, i) => ({ label: showX(p.x), value: p.y, display: showY(p.y), highlight: leads && i === 0 }))}
+        items={points.map((p, i) => ({ mark: columns[xi] === 'state' && <StateShape code={String(p.x)} />, label: showX(p.x), value: p.y, display: showY(p.y), highlight: leads && i === 0 }))}
       />
     );
   else if (chart.type === 'line' && points.length > 1)
@@ -223,7 +267,7 @@ function Answer({ answer }: { answer: AskAnswer }) {
   const drawn = body.type !== DataTable && chart.type !== 'number' && rows.length > 0;
   return (
     <div className="panels answer">
-      <Panel title={title} help={rows.length > 0 && chart.type !== 'number' ? count : undefined} table={drawn ? table : undefined}>
+      <Panel icon={KIND_ICONS[chart.type]} title={title} help={rows.length > 0 && chart.type !== 'number' ? count : undefined} table={drawn ? table : undefined}>
         {body}
       </Panel>
       <Query answer={answer} />
@@ -251,17 +295,24 @@ function Query({ answer }: { answer: AskAnswer }) {
   }
 
   return (
-    <Panel title={t.ask.sqlTitle} help={t.ask.sqlHelp}>
+    <Panel icon="code" title={t.ask.sqlTitle} help={t.ask.sqlHelp}>
       <pre className="sql">
         <code>{sqlTokens(answer.sql).map((token, i) => (token.keyword ? <b key={i}>{token.text}</b> : token.text))}</code>
       </pre>
-      <Button className="sql-copy" onClick={() => void copy()}>
+      <Button className="sql-copy" icon={copied ? 'check' : 'copy'} onClick={() => void copy()}>
         <span aria-live="polite">{copied ? t.ask.copied : t.ask.copy}</span>
       </Button>
       <ul className="sql-facts">
-        <li>{t.ask.guardReadOnly}</li>
-        <li>{t.ask.guardLimits}</li>
         <li>
+          <Icon name="shield" size={18} />
+          {t.ask.guardReadOnly}
+        </li>
+        <li>
+          <Icon name="clock" size={18} />
+          {t.ask.guardLimits}
+        </li>
+        <li>
+          <Icon name="engine" size={18} />
           {fill(t.ask.provider, {
             provider: answer.provider === 'fake' ? t.ask.providerFake : `${t.ask.providerNames[answer.provider] ?? answer.provider} (${answer.model})`,
           })}

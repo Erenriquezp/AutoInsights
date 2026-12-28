@@ -84,12 +84,26 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--gutter);
 }
+/* not every panel weighs the same: the one with more to draw takes more of the row */
 @container page (min-width: 46rem) {
   .panels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .panel {
+    grid-column: span 6;
+  }
+  .panel[data-span='wide'] {
+    grid-column: span 7;
+  }
+  .panel[data-span='narrow'] {
+    grid-column: span 5;
+  }
+  .panel[data-span='full'] {
+    grid-column: 1 / -1;
   }
 }
 .panel {
+  container: panel / inline-size;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -97,6 +111,27 @@
   border-radius: var(--radius-card);
   background: var(--glass);
   box-shadow: var(--shadow-glass);
+}
+.panel-head {
+  display: flex;
+  gap: 1rem;
+}
+.panel-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.panel-head h2 {
+  /* one line of title sits level with the middle of the disc */
+  padding-top: 0.44rem;
+}
+@container panel (max-width: 25rem) {
+  .panel-head {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .panel-head h2 {
+    padding-top: 0;
+  }
 }
 .panel-help {
   margin-top: 0.5rem;
@@ -127,6 +162,7 @@
   min-height: 2.75rem;
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   text-decoration: underline;
   text-decoration-color: var(--ink-3);
   text-underline-offset: 4px;

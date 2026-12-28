@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import StateMap from '../charts/StateMap';
+import { StateShape } from '../charts/StateShape';
 import { STATE_NAMES } from '../charts/usStates';
 import { Headline, Hero, PickSelect } from '../components/Hero';
+import { Icon } from '../components/Icon';
 import { Panel, TableDetails } from '../components/Panel';
 import { BarList, ErrorState, Loading, Toggle } from '../components/ui';
 import { useI18n } from '../i18n/context';
@@ -49,12 +51,13 @@ function States({ states }: { states: StateStats[] }) {
     from === null ? fill(t.geography.under, { value: show(cuts[0]) }) : to === null ? fill(t.geography.orMore, { value: show(from) }) : `${show(from)}–${show(to)}`,
   );
   const metrics = [
-    { value: 'listings' as const, label: t.geography.listings },
-    { value: 'price' as const, label: t.geography.avgPrice },
+    { value: 'listings' as const, label: t.geography.listings, icon: 'listings' as const },
+    { value: 'price' as const, label: t.geography.avgPrice, icon: 'price' as const },
   ];
   const topThree = byCount.slice(0, 3).reduce((sum, s) => sum + s.count, 0);
   const [highest, lowest] = [byPrice[0], byPrice[byPrice.length - 1]];
   const priceBar = (s: StateStats, i: number) => ({
+    mark: <StateShape code={s.state} />,
     label: stateName(s.state),
     value: s.avg_price,
     display: f.money(s.avg_price),
@@ -84,16 +87,24 @@ function States({ states }: { states: StateStats[] }) {
           {t.geography.intro}
         </Headline>
         <div className="geo">
+          <div className="geo-state">
+            <StateShape code={current.state} size={88} />
           <dl className="geo-figures">
             <div>
-              <dt>{t.geography.listings}</dt>
+              <dt>
+                <Icon name="listings" size={18} />
+                {t.geography.listings}
+              </dt>
               <dd>
                 <strong>{f.number(current.count)}</strong>
                 {fill(t.geography.rank, { rank: byCount.indexOf(current) + 1, total: byCount.length })}
               </dd>
             </div>
             <div>
-              <dt>{t.geography.avgPrice}</dt>
+              <dt>
+                <Icon name="price" size={18} />
+                {t.geography.avgPrice}
+              </dt>
               <dd>
                 <strong>{f.money(current.avg_price)}</strong>
                 {Math.round(Math.abs(gap)) === 0
@@ -102,6 +113,7 @@ function States({ states }: { states: StateStats[] }) {
               </dd>
             </div>
           </dl>
+          </div>
           <ul className="map-legend" aria-label={`${t.geography.legend}: ${metrics.find((m) => m.value === metric)?.label}`}>
             {ranges
               .map((range, step) => (
@@ -140,13 +152,13 @@ function States({ states }: { states: StateStats[] }) {
         />
       </Hero>
       <div className="panels">
-        <Panel title={fill(t.geography.topTitle, { pct: f.percent((topThree / total) * 100, 0) })} help={t.geography.topHelp}>
+        <Panel icon="ranking" title={fill(t.geography.topTitle, { pct: f.percent((topThree / total) * 100, 0) })} help={t.geography.topHelp}>
           <BarList
             label={t.geography.topHelp}
-            items={byCount.slice(0, 10).map((s, i) => ({ label: stateName(s.state), value: s.count, display: f.number(s.count), highlight: i < 3 }))}
+            items={byCount.slice(0, 10).map((s, i) => ({ mark: <StateShape code={s.state} />, label: stateName(s.state), value: s.count, display: f.number(s.count), highlight: i < 3 }))}
           />
         </Panel>
-        <Panel title={fill(t.geography.priceTitle, { high: stateName(highest.state), low: stateName(lowest.state) })} help={t.geography.priceHelp}>
+        <Panel icon="price" title={fill(t.geography.priceTitle, { high: stateName(highest.state), low: stateName(lowest.state) })} help={t.geography.priceHelp}>
           <BarList label={t.geography.priceHelp} items={[...byPrice.slice(0, 5), ...byPrice.slice(-5)].map(priceBar)} />
         </Panel>
       </div>

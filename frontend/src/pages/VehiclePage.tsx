@@ -144,7 +144,7 @@ export default function VehiclePage() {
         sides={sides}
         picks={{ vehicle: pick('main', main), other: other && pick('other', other) }}
         actions={
-          <Button id="compare" onClick={() => (other ? show('other', null) : setPicking('other'))}>
+          <Button id="compare" icon={other ? 'close' : 'compare'} onClick={() => (other ? show('other', null) : setPicking('other'))}>
             {other ? t.vehicle.remove : t.vehicle.compare}
           </Button>
         }
@@ -297,7 +297,7 @@ function LeftOut({ sides }: { sides: Side[] }) {
 function MileagePanel({ sides }: { sides: Side[] }) {
   const { t, f, fill } = useI18n();
   const waiting = sides.find((s) => s.mileage.status !== 'ready');
-  if (waiting) return <PendingPanel title={t.vehicle.mileageTitle} resource={waiting.mileage} height={400} />;
+  if (waiting) return <PendingPanel title={t.vehicle.mileageTitle} resource={waiting.mileage} span="wide" height={400} />;
 
   const series = sides.map((side) => ({ name: nameOf(side), points: (side.mileage.data ?? []).map((p) => ({ x: p.odometer, y: p.price })) }));
   const medians = series.map((s) => binnedMedians(s.points, MILEAGE_BAND));
@@ -311,13 +311,15 @@ function MileagePanel({ sides }: { sides: Side[] }) {
 
   if (count === 0) {
     return (
-      <Panel title={title}>
+      <Panel icon="mileage" span="wide" title={title}>
         <p>{t.vehicle.noMileage}</p>
       </Panel>
     );
   }
   return (
     <Panel
+      icon="mileage"
+      span="wide"
       title={title}
       help={sides.length > 1 ? fill(t.vehicle.mileageHelpTwo, { bin }) : fill(t.vehicle.mileageHelp, { bin, count: f.number(count) })}
       table={{
@@ -369,13 +371,15 @@ function RetentionPanel({ sides }: { sides: Side[] }) {
 
   if (missing.length === series.length) {
     return (
-      <Panel title={t.vehicle.retentionTitle}>
+      <Panel icon="falling" span="narrow" title={t.vehicle.retentionTitle}>
         <p>{t.vehicle.noRetention}</p>
       </Panel>
     );
   }
   return (
     <Panel
+      icon="falling"
+      span="narrow"
       title={t.vehicle.retentionTitle}
       help={two ? [t.vehicle.retentionHelpTwo, ...missing].join(' ') : fill(t.vehicle.retentionHelp, { year: newest })}
       table={{
