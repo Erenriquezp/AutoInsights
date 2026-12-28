@@ -1,5 +1,5 @@
 # Runtime dependencies of the API (pinned; updated by Dependabot)
-fastapi==0.165.0
-uvicorn==0.55.0
+fastapi==0.168.4
+uvicorn==0.58.0
 duckdb==2.0.1
-sqlglot==30.36.0
+sqlglot==30.41.0
