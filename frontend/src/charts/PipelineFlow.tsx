@@ -10,6 +10,8 @@ interface PipelineFlowProps {
   tables: string[];
   dropped: string;
   label: string;
+  /** the stage being told (0 to 3): its quarter stays lit, the rest dims */
+  stage: number;
 }
 
 /** Room for the longest table name, to the right of its strand. */
@@ -20,7 +22,7 @@ const NAMES = 176;
  * number of rows, so what cleaning removes is seen leaving it. Its four quarters line up with the
  * four stages written under it.
  */
-export default function PipelineFlow({ read, kept, tables, dropped, label }: PipelineFlowProps) {
+export default function PipelineFlow({ read, kept, tables, dropped, label, stage }: PipelineFlowProps) {
   const { ref, width: w, height: h } = useSize<HTMLDivElement>();
   const id = useId();
   const named = w >= 620;
@@ -47,31 +49,37 @@ export default function PipelineFlow({ read, kept, tables, dropped, label }: Pip
               <stop offset="0" stopColor="var(--step-2)" />
               <stop offset="1" stopColor="var(--step-2)" stopOpacity="0" />
             </linearGradient>
+            <mask id={`${id}-lit`}>
+              <rect width={w} height={h} fill="white" fillOpacity="0.34" />
+              <rect className="flow-lit" x={0} width={w * 0.25} height={h} fill="white" style={{ translate: `${stage * w * 0.25}px` }} />
+            </mask>
           </defs>
-          <path d={`M0 0H${split}V${after}H${clean}V${before}H0Z`} fill={`url(#${id}-band)`} />
-          <path
-            d={`M${clean} ${after + 2}C${clean + w * 0.06} ${after + 2} ${clean + w * 0.07} ${h * 0.8} ${clean + w * 0.08} ${h}H${clean + w * 0.02}C${clean + w * 0.015} ${h * 0.9} ${clean + 2} ${before} ${clean} ${before}Z`}
-            fill={`url(#${id}-out)`}
-          />
-          <text x={clean + w * 0.1} y={h - 6}>
-            {dropped}
-          </text>
-          {tables.map((table, i) => {
-            const [y, z] = [strand * i, 7 + gap * i];
-            return (
-              <g key={table}>
+          <g mask={`url(#${id}-lit)`}>
+            <path d={`M0 0H${split}V${after}H${clean}V${before}H0Z`} fill={`url(#${id}-band)`} />
+            <path
+              d={`M${clean} ${after + 2}C${clean + w * 0.06} ${after + 2} ${clean + w * 0.07} ${h * 0.8} ${clean + w * 0.08} ${h}H${clean + w * 0.02}C${clean + w * 0.015} ${h * 0.9} ${clean + 2} ${before} ${clean} ${before}Z`}
+              fill={`url(#${id}-out)`}
+            />
+            {tables.map((table, i) => {
+              const [y, z] = [strand * i, 7 + gap * i];
+              return (
                 <path
+                  key={table}
                   d={`M${split - 1} ${y + 0.5}C${middle} ${y + 0.5} ${middle} ${z - half} ${end} ${z - half}V${z + half}C${middle} ${z + half} ${middle} ${y + strand - 0.5} ${split - 1} ${y + strand - 0.5}Z`}
                   fill="var(--data)"
                 />
-                {named && (
-                  <text x={end + 10} y={z + 5}>
-                    {table}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+              );
+            })}
+          </g>
+          <text x={clean + w * 0.1} y={h - 6}>
+            {dropped}
+          </text>
+          {named &&
+            tables.map((table, i) => (
+              <text key={table} x={end + 10} y={12 + gap * i}>
+                {table}
+              </text>
+            ))}
         </svg>
       )}
     </div>

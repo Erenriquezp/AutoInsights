@@ -10,12 +10,19 @@
 .geo .state-map {
   grid-area: 1 / 2 / 3 / 3;
 }
+.geo-state {
+  display: grid;
+  gap: 1.5rem;
+}
 .geo-figures {
   margin: 0;
   display: grid;
   gap: 1.25rem;
 }
 .geo-figures dt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--ink-2);
 }
 .geo-figures dd {
@@ -58,6 +65,10 @@
   .geo .state-map {
     grid-area: auto;
     order: -1;
+  }
+  /* the map right above already shows its outline */
+  .geo-state .state-shape {
+    display: none;
   }
   .geo-figures,
   .map-legend {

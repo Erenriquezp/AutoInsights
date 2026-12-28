@@ -1,12 +1,28 @@
 /* The small pieces the pages share: buttons, the toggle, the table, ranked bars, chart furniture
    and the loading and error states. The two sheets of glass are in glass.css. */
 
+/* ---------------------------------------------------------------- disc
+   A round of glass with an icon in it, the same shape as the items of the menu. */
+
+.disc {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  color: var(--step-5);
+}
+
 /* ---------------------------------------------------------------- button */
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.625rem;
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--edge-control);
@@ -14,6 +30,7 @@
   background: rgb(255 255 255 / 0.05);
   color: var(--ink);
   font-weight: 600;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -21,6 +38,7 @@
     border-color var(--dur-micro);
 }
 .button:hover {
+  color: var(--ink);
   border-color: var(--ink-2);
   background: rgb(255 255 255 / 0.1);
 }
@@ -30,6 +48,7 @@
   color: var(--accent-ink);
 }
 .button-primary:hover {
+  color: var(--accent-ink);
   border-color: var(--accent-soft);
   background: var(--accent-soft);
 }
@@ -41,6 +60,9 @@
   gap: 1.25rem;
 }
 .toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0;
   border: 0;
@@ -121,6 +143,11 @@
   padding-top: 0.75rem;
   border-top: 1px solid var(--edge);
 }
+.bar-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
 .bar-track {
   height: 0.5rem;
 }
@@ -142,6 +169,22 @@
 .is-highlight .bar-value {
   color: var(--ink);
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- a query */
+
+.sql {
+  margin: 0;
+  font: 400 var(--type-support) / 1.7 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sql code {
+  font: inherit;
+}
+.sql b {
+  color: var(--data);
+  font-weight: 400;
 }
 
 /* ---------------------------------------------------------------- chart tooltip

@@ -20,6 +20,13 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # the types follow the Node version of the images and CI (24)
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
@@ -36,7 +43,7 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Spark major/minor versions must match the MongoDB connector (mongo-spark-connector_2.12:3.0.1)
+      # The ETL and its tests are pinned to Spark 3.5
       - dependency-name: apache/spark
         update-types: [version-update:semver-major, version-update:semver-minor]
       - dependency-name: python
@@ -50,5 +57,6 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      - dependency-name: mongo
-        update-types: [version-update:semver-major]
+      # must match the Lambda runtime in infra/modules/api (python3.13)
+      - dependency-name: lambda/python
+        update-types: [version-update:semver-major, version-update:semver-minor]

@@ -1,4 +1,4 @@
-# Spark 3.5.1 with Python 3. PySpark ships inside the image (/opt/spark/python), so it is not
+# Spark 3.5.10 with Python 3. PySpark ships inside the image (/opt/spark/python), so it is not
 # installed with pip: a pip-installed PySpark of another version would shadow it.
 # The ETL writes Parquet, which Spark supports natively: no extra connector jars.
 #
@@ -6,7 +6,7 @@
 #   runtime  master and workers (docker compose default)
 #   test     runtime + pytest, runs the ETL tests on the same Spark and Python versions
 
-FROM apache/spark:3.5.1-scala2.12-java17-python3-ubuntu AS runtime
+FROM apache/spark:3.5.10-scala2.12-java17-python3-ubuntu AS runtime
 
 # Root so the ETL can write the gold tables into the bind-mounted data folder on any host.
 USER root

@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { ApiError } from '../lib/api';
 import { useI18n } from '../i18n/context';
+import { Icon, type IconName } from './Icon';
 import './ui.css';
 
 /* ---------------------------------------------------------------- button */
@@ -8,20 +9,27 @@ import './ui.css';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** primary: the one action of a page. secondary: everything else. */
   variant?: 'primary' | 'secondary';
+  icon?: IconName;
 }
 
-export function Button({ variant = 'secondary', className = '', type = 'button', ...rest }: ButtonProps) {
-  return <button type={type} className={`button button-${variant} ${className}`} {...rest} />;
+export function Button({ variant = 'secondary', icon, className = '', type = 'button', children, ...rest }: ButtonProps) {
+  return (
+    <button type={type} className={`button button-${variant} ${className}`} {...rest}>
+      {icon && <Icon name={icon} size={18} />}
+      {children}
+    </button>
+  );
 }
 
 /* ---------------------------------------------------------------- toggle */
 
 /** Two or three ways to see the same thing. Neutral on purpose: amber is for the data point chosen. */
-export function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
+export function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string; icon: IconName }[]; onChange: (value: T) => void }) {
   return (
     <div className="toggle" role="group" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          <Icon name={o.icon} size={18} />
           {o.label}
         </button>
       ))}
@@ -79,6 +87,8 @@ export interface BarItem {
   highlight?: boolean;
   /** a line above it: a second group starts here */
   apart?: boolean;
+  /** a small picture of it, before its name */
+  mark?: ReactNode;
 }
 
 export function BarList({ items, label }: { items: BarItem[]; label: string }) {
@@ -88,7 +98,10 @@ export function BarList({ items, label }: { items: BarItem[]; label: string }) {
       {items.map((item, i) => (
         // two rows of a query can carry the same name
         <li key={`${item.label}-${i}`} className={[item.highlight && 'is-highlight', item.apart && 'is-apart'].filter(Boolean).join(' ') || undefined}>
-          <span className="bar-label">{item.label}</span>
+          <span className="bar-label">
+            {item.mark}
+            {item.label}
+          </span>
           <span className="bar-track" aria-hidden="true">
             <span className="bar-fill" style={{ width: `${Math.max(1, (item.value / max) * 100)}%` }} />
           </span>

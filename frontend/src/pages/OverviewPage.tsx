@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import PriceCurve from '../charts/PriceCurve';
 import StackedShare, { type SharePart } from '../charts/StackedShare';
 import { Headline, Hero, PickSelect } from '../components/Hero';
+import { Odometer } from '../components/Odometer';
 import { Panel, PendingPanel, TableDetails } from '../components/Panel';
 import { BarList, ErrorState, Loading } from '../components/ui';
 import { useI18n } from '../i18n/context';
@@ -87,18 +88,18 @@ export default function OverviewPage() {
         {histogram.status === 'ready' && stats.status === 'ready' ? (
           <Prices buckets={histogram.data} stats={stats.data} />
         ) : (
-          <PendingPanel title={t.overview.pending.prices} resource={histogram.status === 'ready' ? stats : histogram} />
+          <PendingPanel title={t.overview.pending.prices} resource={histogram.status === 'ready' ? stats : histogram} span="wide" />
         )}
-        {mileage.status === 'ready' ? <Mileage data={mileage.data} /> : <PendingPanel title={t.overview.pending.mileage} resource={mileage} />}
+        {mileage.status === 'ready' ? <Mileage data={mileage.data} /> : <PendingPanel title={t.overview.pending.mileage} resource={mileage} span="narrow" />}
         {brands.status === 'ready' && stats.status === 'ready' ? (
           <Brands brands={brands.data} total={stats.data.total_vehicles} />
         ) : (
-          <PendingPanel title={t.overview.pending.brands} resource={brands.status === 'ready' ? stats : brands} height={400} />
+          <PendingPanel title={t.overview.pending.brands} resource={brands.status === 'ready' ? stats : brands} span="narrow" height={400} />
         )}
         {conditions.status === 'ready' ? (
           <Conditions conditions={conditions.data} />
         ) : (
-          <PendingPanel title={t.overview.pending.condition} resource={conditions} height={400} />
+          <PendingPanel title={t.overview.pending.condition} resource={conditions} span="wide" height={400} />
         )}
       </div>
     );
@@ -167,6 +168,8 @@ function Prices({ buckets, stats }: { buckets: PriceBucket[]; stats: MarketStats
   const range = (b: PriceBucket) => fill(t.overview.rangeTo, { from: f.money(b.price_range), to: f.money(b.price_range + PRICE_BAND) });
   return (
     <Panel
+      icon="price"
+      span="wide"
       title={title}
       help={fill(t.overview.pricesHelp, { average: f.money(stats.avg_market_price) })}
       table={{
@@ -201,6 +204,8 @@ function Mileage({ data }: { data: MileageDistribution }) {
   const range = (start: number) => fill(t.overview.milesRange, { from: f.number(start), to: f.number(start + data.bucket_size) });
   return (
     <Panel
+      icon="mileage"
+      span="narrow"
       title={title}
       help={t.overview.mileageHelp}
       table={{
@@ -210,6 +215,7 @@ function Mileage({ data }: { data: MileageDistribution }) {
         rows: data.buckets.map((b) => [range(b.odometer_range), f.number(b.count)]),
       }}
     >
+      {median !== null && <Odometer miles={median} />}
       <Suspense fallback={<Loading height={200} />}>
         <Histogram
           label={title}
@@ -230,6 +236,8 @@ function Brands({ brands, total }: { brands: BrandCount[]; total: number }) {
   const top = brands[0];
   return (
     <Panel
+      icon="ranking"
+      span="narrow"
       title={top ? fill(t.overview.brandsTitle, { brand: brandName(top.manufacturer), pct: f.percent((top.count / total) * 100, 0) }) : t.overview.pending.brands}
       help={t.overview.brandsHelp}
     >
@@ -259,6 +267,8 @@ function Conditions({ conditions }: { conditions: ConditionCount[] }) {
   const title = fill(t.overview.conditionTitle, { pct: f.percent((stated / total) * 100, 0) });
   return (
     <Panel
+      icon="condition"
+      span="wide"
       title={title}
       help={t.overview.conditionHelp}
       table={{

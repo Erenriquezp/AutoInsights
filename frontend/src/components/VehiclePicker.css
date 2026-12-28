@@ -29,6 +29,11 @@
 .vehicle-search:focus-within {
   box-shadow: inset 0 -2px var(--accent);
 }
+.vehicle-search > svg {
+  flex: none;
+  margin-right: 0.25rem;
+  color: var(--ink-3);
+}
 .vehicle-search input {
   flex: 1;
   min-width: 0;

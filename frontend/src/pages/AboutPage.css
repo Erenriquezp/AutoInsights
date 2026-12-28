@@ -1,89 +1,275 @@
-/* the four stages stand under the quarter of the drawing they explain */
-.stages {
-  margin-block: 1rem 1.25rem;
-  padding: 0;
+/* ---------------------------------------------------------------- one listing, four stages
+   Each stage stands under the quarter of the drawing it explains. */
+
+.stage-tabs {
+  margin-top: 0.75rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
+}
+.stage-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.stage-tabs .disc {
+  transition: background-color var(--dur-micro);
+}
+.stage-tabs button:hover {
+  color: var(--ink);
+}
+.stage-tabs button:hover .disc {
+  background: rgb(255 255 255 / 0.12);
+}
+/* the chosen stage looks like the current page in the menu */
+.stage-tabs [aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stage-tabs [aria-selected='true'] .disc,
+.stage-tabs [aria-selected='true']:hover .disc {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--accent-ink);
+}
+
+.stage {
+  margin-block: 1rem 1.5rem;
+  padding-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(1.5rem, 4cqi, 4rem);
+  border-top: 1px solid var(--edge);
+}
+.stage p {
+  max-width: 52ch;
+  color: var(--ink-2);
+}
+.stage h2 + p {
+  margin-top: 0.5rem;
+}
+.listing {
+  /* as tall as its tallest stage, so the page does not jump from one to the next */
+  min-height: 10.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  animation: listing-in 0.3s var(--ease);
+}
+@keyframes listing-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+.listing h3 {
+  color: var(--ink-3);
+  font-size: var(--type-support);
+  font-weight: 400;
+}
+.listing-fields {
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+.listing-fields dt {
+  color: var(--ink-2);
+  font-size: var(--type-support);
+}
+.listing-fields dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.checks {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
   list-style: none;
 }
-.stages h2 {
-  color: var(--ink-2);
-  font: 400 var(--type-body) / 1.5 var(--font-sans);
+.checks li {
+  display: flex;
+  gap: 0.625rem;
 }
-.stages strong {
-  display: block;
+.checks svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--data);
+}
+
+/* the words of the seller, and the one that stays */
+.model-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.model-name p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.model-name s {
+  color: var(--ink-3);
+}
+.model-name mark {
+  background: none;
+  color: var(--data);
+  font-weight: 600;
+}
+.model-name svg {
+  color: var(--ink-3);
+}
+.model-name strong {
   font: 500 var(--type-section) / 1.2 var(--font-display);
 }
-.stages p {
-  max-width: 32ch;
-  margin-top: 0.5rem;
-  color: var(--ink-2);
-}
+
+/* ---------------------------------------------------------------- from a question to an answer */
 
 .path {
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2rem;
   list-style: none;
 }
-.path li {
+.path > li {
   position: relative;
-  padding: 0 0 1.25rem 2rem;
 }
-.path li:last-child {
-  padding-bottom: 0;
-}
-.path li::before {
+/* the road from one step to the next */
+.path > li:not(:last-child)::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.45rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  background: var(--data);
+  top: 1.5rem;
+  left: 3.75rem;
+  right: -1.25rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--step-1), var(--step-3));
 }
-.path li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 0.3125rem;
-  top: 1.375rem;
-  bottom: -0.3rem;
-  width: 2px;
-  background: var(--data-quiet);
+.path h3 {
+  font-size: var(--type-body);
+  margin-top: 1rem;
+  font-weight: 600;
 }
-.path span {
-  display: block;
+.path p {
   color: var(--ink-2);
 }
+.path-drawing {
+  margin-top: 1rem;
+  font-size: var(--type-support);
+}
+.path-question {
+  display: inline-block;
+  padding: 0.625rem 1rem;
+  border-radius: 1.125rem 1.125rem 1.125rem 0.25rem;
+  background: rgb(255 255 255 / 0.08);
+  quotes: none;
+}
+.path .bar-list {
+  gap: 0.375rem 0.625rem;
+}
+.path-try {
+  align-self: flex-start;
+  margin-top: 1.75rem;
+}
 
-.links {
+/* ---------------------------------------------------------------- rows that lead elsewhere */
+
+.rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.links a {
-  min-height: 3.25rem;
+.rows a {
+  min-height: 3.5rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid var(--edge);
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--edge);
   color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
-.links a:hover {
+.rows a > span {
+  flex: 1;
+  min-width: 0;
+}
+.rows small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--type-support);
+  font-weight: 400;
+}
+.rows svg {
+  flex: none;
+  color: var(--step-5);
+}
+.rows svg:last-child {
+  color: var(--ink-3);
+}
+.rows a:hover {
   border-color: var(--ink-2);
 }
+.rows a:hover svg:last-child {
+  color: var(--ink);
+}
 
-@container page (max-width: 46rem) {
-  .stages {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@container page (max-width: 56rem) {
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .path > li {
+    padding-left: 4.25rem;
+  }
+  .path .disc {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .path h3 {
+    margin-top: 0;
+  }
+  .path > li:not(:last-child)::before {
+    top: 3.5rem;
+    bottom: -1.25rem;
+    left: calc(1.5rem - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--step-1), var(--step-3));
   }
 }
-@container page (max-width: 30rem) {
-  .stages {
+@container page (max-width: 44rem) {
+  .stage {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-tabs button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: var(--type-support);
+  }
+}
+@container page (max-width: 28rem) {
+  /* the names are almost as wide as their quarter: the free space goes between them */
+  .stage-tabs {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
   }
 }

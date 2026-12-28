@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonYears, defaultYears, fitYears, gapKind, moveYear, priceGap, yearsFromUrl, type YearPoint } from './curve';
+import { commonYears, defaultYears, fitYears, gapKind, moveYear, nameHeights, priceGap, type YearPoint, yearsFromUrl } from './curve';
 
 const series = (...points: [year: number, count: number][]): YearPoint[] =>
   points.map(([year, count]) => ({ year, price: 10_000, count }));
@@ -130,5 +130,24 @@ describe('yearsFromUrl', () => {
 
   it('is null when there is nothing to compare', () => {
     expect(yearsFromUrl([2016], start, '2010', '2012')).toBeNull();
+  });
+});
+
+describe('nameHeights', () => {
+  it('leaves names that have room where their lines end', () => {
+    expect(nameHeights([{ x: 500, y: 100 }, { x: 500, y: 160 }], [])).toEqual([100, 160]);
+  });
+
+  it('moves apart the names of lines that finish together', () => {
+    expect(nameHeights([{ x: 500, y: 104 }, { x: 500, y: 100 }], [])).toEqual([112, 92]);
+  });
+
+  it('keeps both names above the price printed at the same place', () => {
+    // the price of the newest year sits under the lower line, right where the names go
+    expect(nameHeights([{ x: 500, y: 104 }, { x: 500, y: 100 }], [{ x: 500, y: 124 }])).toEqual([104, 84]);
+  });
+
+  it('ignores a price printed far from the end of the lines', () => {
+    expect(nameHeights([{ x: 500, y: 104 }, { x: 500, y: 100 }], [{ x: 300, y: 124 }])).toEqual([112, 92]);
   });
 });

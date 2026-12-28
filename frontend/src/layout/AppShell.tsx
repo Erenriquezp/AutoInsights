@@ -40,7 +40,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // no room for labels beside the page: always folded, and nothing to unfold
   const narrow = useMediaQuery('(max-width: 1000px)');
   const slim = narrow || !menuOpen;
-  const title = t.pages[pageForPath(location.pathname)].title;
+  const page = pageForPath(location.pathname);
+  const title = t.pages[page].title;
 
   useEffect(() => {
     document.title = `${title} – ${t.app.name}`;
@@ -72,6 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell" data-slim={slim}>
+      <div className="ambient" data-page={page} aria-hidden="true" />
       <a className="skip-link" href="#content">
         {t.app.skip}
       </a>

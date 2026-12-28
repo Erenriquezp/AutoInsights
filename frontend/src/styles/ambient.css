@@ -1,40 +1,76 @@
-/* The light the glass is in front of. Three soft pools on a fixed layer: the warm one sits where
-   the price curve climbs. It never scrolls and never animates, so the browser paints it once. */
+/* The light the glass is in front of: three soft pools on a fixed layer. Each page has its own
+   arrangement, so changing page changes the room and not only the words. It never scrolls and
+   never animates, so the browser paints it once. */
 
-body::before,
+.ambient,
 body::after {
-  content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
 
-body::before {
+.ambient {
+  /* where the warm, the cool and the blue pools sit, and how strong each one is */
+  --warm: 88% 34%;
+  --cool: 8% 92%;
+  --blue: 40% -8%;
+  --warm-on: 0.6;
+  --cool-on: 0.36;
+  --blue-on: 0.26;
   background:
-    radial-gradient(46rem 34rem at 88% 34%, rgb(var(--glow-warm) / 0.6), transparent 66%),
-    radial-gradient(50rem 40rem at 8% 92%, rgb(var(--glow-cyan) / 0.36), transparent 66%),
-    radial-gradient(44rem 30rem at 40% -8%, rgb(var(--glow-blue) / 0.26), transparent 68%);
+    radial-gradient(46rem 34rem at var(--warm), rgb(var(--glow-warm) / var(--warm-on)), transparent 66%),
+    radial-gradient(50rem 40rem at var(--cool), rgb(var(--glow-cyan) / var(--cool-on)), transparent 66%),
+    radial-gradient(44rem 30rem at var(--blue), rgb(var(--glow-blue) / var(--blue-on)), transparent 68%);
+}
+.ambient[data-page='vehicle'] {
+  --warm: 62% 98%;
+  --cool: 96% 12%;
+  --blue: 6% 30%;
+}
+.ambient[data-page='geography'] {
+  --warm: 4% 96%;
+  --warm-on: 0.5;
+  --cool: 78% 40%;
+  --cool-on: 0.44;
+}
+.ambient[data-page='ask'] {
+  --warm: 98% 96%;
+  --warm-on: 0.5;
+  --blue: 72% 6%;
+  --blue-on: 0.62;
+  --cool: 4% 60%;
+}
+.ambient[data-page='about'] {
+  --warm: 18% 4%;
+  --blue: 96% 88%;
+  --blue-on: 0.5;
+  --cool: 88% 20%;
 }
 
 /* fine grain: hides the banding that wide dark gradients show on 8-bit screens */
 body::after {
+  content: '';
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (max-width: 640px) {
   /* smaller pools on a phone, or the whole screen turns orange */
-  body::before {
+  .ambient {
     background:
-      radial-gradient(24rem 22rem at 100% 40%, rgb(var(--glow-warm) / 0.55), transparent 66%),
-      radial-gradient(24rem 26rem at -10% 96%, rgb(var(--glow-cyan) / 0.34), transparent 66%),
-      radial-gradient(26rem 18rem at 30% -4%, rgb(var(--glow-blue) / 0.26), transparent 68%);
+      radial-gradient(24rem 22rem at var(--warm), rgb(var(--glow-warm) / calc(var(--warm-on) - 0.05)), transparent 66%),
+      radial-gradient(24rem 26rem at var(--cool), rgb(var(--glow-cyan) / var(--cool-on)), transparent 66%),
+      radial-gradient(26rem 18rem at var(--blue), rgb(var(--glow-blue) / var(--blue-on)), transparent 68%);
+  }
+  /* the note at the end of the page is read right over this pool */
+  .ambient[data-page='vehicle'] {
+    --warm-on: 0.38;
   }
 }
 
 @media (forced-colors: active) {
-  body::before,
+  .ambient,
   body::after {
     display: none;
   }

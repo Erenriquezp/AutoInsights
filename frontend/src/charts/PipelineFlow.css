@@ -1,10 +1,14 @@
 .flow {
   margin-top: clamp(1.25rem, 3cqi, 2.5rem);
-  height: clamp(10rem, 26vw, 19rem);
+  height: clamp(8rem, 20cqi, 15rem);
 }
 .flow svg {
   display: block;
   overflow: visible;
+}
+/* the light moves to the stage that was chosen */
+.flow-lit {
+  transition: translate 0.45s var(--ease);
 }
 .flow text {
   fill: var(--ink-2);

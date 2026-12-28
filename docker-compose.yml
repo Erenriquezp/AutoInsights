@@ -153,7 +153,7 @@ services:
   # Pinned by digest, no AWS credentials passed in: bash infra/check.sh runs all of them
   terraform:
     profiles: ["infra"]
-    image: hashicorp/terraform:1.17.1@sha256:a5d5a5a892c98f60fcbfa81eac2a40fc19e7b3fa7719bccae10ff6111d22524a
+    image: hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f
     working_dir: /infra
     environment:
       - TF_IN_AUTOMATION=1
@@ -165,7 +165,7 @@ services:
 
   tflint:
     profiles: ["infra"]
-    image: ghcr.io/terraform-linters/tflint:v0.65.0@sha256:2788f4d4fc663c0e953b011b01bf443fe5bfce7587ee916e588e6057b85d6359
+    image: ghcr.io/terraform-linters/tflint:v0.66.0@sha256:65b9944a9274c4989492c1d79998c2801664bf8a55fddb4bd3a9e6d73a006ddc
     working_dir: /infra
     environment:
       - TFLINT_PLUGIN_DIR=/cache/tflint
@@ -176,7 +176,7 @@ services:
 
   trivy:
     profiles: ["infra"]
-    image: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    image: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     environment:
       - TRIVY_CACHE_DIR=/cache/trivy
     volumes:
